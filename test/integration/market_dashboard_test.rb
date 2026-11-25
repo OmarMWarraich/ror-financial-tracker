@@ -40,6 +40,10 @@ class MarketDashboardIntegrationTest < ActionDispatch::IntegrationTest
         assert_select 'input[role="combobox"][aria-controls="dashboard-stock-options"]'
         assert_select '[data-controller="stock-picker"]'
         assert_not_includes response.body, "Sign in to load provider data"
+        assert_not_includes response.body.downcase, "market cap"
+        assert_not_includes response.body.downcase, "market-cap"
+        assert_not_includes response.body.downcase, "market capitalization"
+        assert_includes response.body, "server-memory cache"
         get market_dashboard_path
         assert_response :success
         host! "example.org"

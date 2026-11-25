@@ -4,6 +4,7 @@ class MarketDashboardTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
+    MarketDashboardCache::STORE.clear
     @previous_flag = ENV["MARKET_DASHBOARD_ENABLED"]
     ENV["MARKET_DASHBOARD_ENABLED"] = "1"
     @key = "eq_original_dashboard_fixture"
@@ -11,6 +12,7 @@ class MarketDashboardTest < ActiveSupport::TestCase
   end
 
   teardown do
+    MarketDashboardCache::STORE.clear
     @previous_flag.nil? ? ENV.delete("MARKET_DASHBOARD_ENABLED") : ENV["MARKET_DASHBOARD_ENABLED"] = @previous_flag
     ResearchSourceUsage.where(key_digest: @digest).delete_all
   end
@@ -125,7 +127,7 @@ class MarketDashboardTest < ActiveSupport::TestCase
     end
   end
 
-  test "ranked ten stock view uses eight calls for five charts and quote refresh uses only one" do
+  test "default watchlist uses eight cold calls and repeated quotes use the cache" do
     requests = []
     with_provider(requests) do
       result = MarketDashboard.new(api_key: @key).call(mode: "leaders")
@@ -137,10 +139,17 @@ class MarketDashboardTest < ActiveSupport::TestCase
       assert result[:selected][:earnings]["points"].any?
       symbols = result[:stocks].map { |stock| stock[:ticker] }.join(",")
       refresh = MarketDashboard.new(tickers: symbols, api_key: @key).call(mode: "quotes")
-      assert_equal 1, refresh[:requests]
+      assert_equal 0, refresh[:requests]
       assert_equal 10, refresh[:stocks].count { |stock| stock[:quote] }
       assert_nil refresh[:selected]
-      assert_equal 9, ResearchSourceUsage.where(key_digest: @digest).sum(:requests_used)
+      assert_equal 8, ResearchSourceUsage.where(key_digest: @digest).sum(:requests_used)
+      assert_equal MarketDashboard::OVERVIEW_TICKERS, result[:stocks].map { |stock| stock[:ticker] }
+      requests.select { |request| request.uri.path.end_with?("/screener/stocks") }.each do |request|
+        query = URI.decode_www_form(request.uri.query).to_h
+        assert_nil query["sortBy"]
+        assert_nil query["minMarketCap"]
+        assert_equal MarketDashboard::OVERVIEW_TICKERS.join(","), query["tickers"]
+      end
     end
   end
 
@@ -155,13 +164,14 @@ class MarketDashboardTest < ActiveSupport::TestCase
     end
   end
 
-  test "rank order duplicate listings future bars and malformed OHLC are explicit failures" do
-    %w[ranking duplicate future_date invalid_bar].each do |invalid|
+  test "duplicate listings future bars and malformed OHLC are explicit failures" do
+    %w[duplicate future_date invalid_bar].each do |invalid|
+      MarketDashboardCache::STORE.clear
       with_provider([], invalid: invalid) do
         result = MarketDashboard.new(api_key: @key).call(mode: "leaders")
         assert_not_empty result[:errors], invalid
-        if %w[ranking duplicate].include?(invalid)
-          assert_empty result[:stocks]
+        if invalid == "duplicate"
+          assert result[:stocks].all? { |stock| stock[:name] == stock[:ticker] }
         else
           assert_nil result[:selected][:history]
         end
@@ -175,12 +185,12 @@ class MarketDashboardTest < ActiveSupport::TestCase
     end
   end
 
-  test "server-side selection preserves the ranked universe without changing companies" do
+  test "server-side selection preserves the default watchlist without changing companies" do
     with_provider([]) do
-      result = MarketDashboard.new(api_key: @key).call(mode: "leaders", selected_ticker: "BRAVO")
+      result = MarketDashboard.new(api_key: @key).call(mode: "leaders", selected_ticker: "MSFT")
       assert_equal 10, result[:stocks].size
-      assert_equal "BRAVO", result[:selected][:ticker]
-      assert_equal "Original fixture BRAVO", result[:selected][:name]
+      assert_equal "MSFT", result[:selected][:ticker]
+      assert_equal "Original fixture MSFT", result[:selected][:name]
       assert_equal 8, result[:requests]
     end
   end
@@ -191,7 +201,7 @@ class MarketDashboardTest < ActiveSupport::TestCase
       result = MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
       assert_equal 4, result[:requests]
       assert_equal "Original fixture ZULU", result[:selected][:name]
-      assert_equal 10_000_000_000, result[:selected][:market_cap]
+      assert_not result[:selected].key?(:market_cap)
       assert result[:selected][:quote]
       assert_equal 30, result[:selected][:history]["points"].size
       assert result[:selected][:earnings]["points"].any?
@@ -200,16 +210,101 @@ class MarketDashboardTest < ActiveSupport::TestCase
       assert_equal 10, ranked[:stocks].size
       assert_equal "ZULU", ranked[:selected][:ticker]
       assert_equal "Original fixture ZULU", ranked[:selected][:name]
-      assert_equal 10_000_000_000, ranked[:selected][:market_cap]
-      assert_equal 11, ranked[:requests]
+      assert_not ranked[:selected].key?(:market_cap)
+      assert_equal 7, ranked[:requests]
       assert_empty ranked[:errors]
       quotes = MarketDashboard.new(tickers: ranked[:stocks].map { |stock| stock[:ticker] }.join(","), api_key: @key)
         .call(mode: "quotes", selected_ticker: "ZULU")
-      assert_equal 1, quotes[:requests]
+      assert_equal 0, quotes[:requests]
       assert_equal 11, quotes[:stocks].size
       assert_equal "ZULU", quotes[:stocks].last[:ticker]
       assert quotes[:stocks].last[:quote]
     end
+  end
+
+  test "warm dashboard loads make zero provider requests even at the daily allowance" do
+    requests = []
+    first = nil
+    with_provider(requests) { first = MarketDashboard.new(api_key: @key).call(mode: "leaders") }
+    ResearchSourceUsage.create!(key_digest: @digest, budget_date: Time.current.utc.to_date, requests_used: 112)
+    Net::HTTP.stub(:start, ->(*) { flunk "Warm dashboard must not fetch" }) do
+      result = MarketDashboard.new(api_key: @key).call(mode: "leaders")
+      assert_equal 0, result[:requests]
+      assert_equal 8, result[:cache_hits]
+      assert_equal first[:received_at], result[:received_at]
+      assert_equal first[:stocks], result[:stocks]
+      assert_empty result[:errors]
+      assert_equal 120, ResearchSourceUsage.where(key_digest: @digest).sum(:requests_used)
+    end
+  end
+
+  test "quotes expire after fifteen minutes while daily history and earnings remain cached" do
+    requests = []
+    travel_to Time.current do
+      with_provider(requests) do
+        MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
+        travel 14.minutes + 59.seconds
+        cached = MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
+        assert_equal 0, cached[:requests]
+        travel 2.seconds
+        refreshed = MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
+        assert_equal 1, refreshed[:requests]
+        assert_equal 3, refreshed[:cache_hits]
+        assert_equal 5, requests.size
+      end
+    end
+  end
+
+  test "repeated listing searches and stock selections reuse cached data" do
+    requests = []
+    with_provider(requests) do
+      service = MarketDashboard.new(api_key: @key)
+      first = service.listings(query: "Zulu")
+      assert_equal first, MarketDashboard.new(api_key: @key).listings(query: "Zulu")
+      assert_equal 1, requests.size
+      MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
+      repeated = MarketDashboard.new(tickers: "ZULU", api_key: @key).call(mode: "detail")
+      assert_equal 0, repeated[:requests]
+      assert_equal 4, repeated[:cache_hits]
+      assert_equal 5, requests.size
+    end
+  end
+
+  test "cached watchlist quotes and profiles also satisfy individual stock selections" do
+    requests = []
+    with_provider(requests) do
+      MarketDashboard.new(api_key: @key).call(mode: "leaders")
+      selected = MarketDashboard.new(tickers: "AAPL", api_key: @key).call(mode: "detail")
+      assert_equal 0, selected[:requests]
+      assert_equal 4, selected[:cache_hits]
+      subset = MarketDashboard.new(tickers: "MSFT,AAPL", api_key: @key).call(mode: "quotes")
+      assert_equal 0, subset[:requests]
+      assert_equal 8, requests.size
+    end
+  end
+
+  test "public dashboard reloads use the shared cache through the actual controller" do
+    previous_key = ENV["EQUIBLES_API_KEY"]
+    ENV["EQUIBLES_API_KEY"] = @key
+    browser = ActionDispatch::Integration::Session.new(Rails.application)
+    browser.host! "localhost"
+    browser.https!
+    requests = []
+    with_provider(requests) do
+      browser.get "/dashboard"
+      assert_equal 200, browser.response.status
+      assert_equal 8, requests.size
+      ResearchSourceUsage.create!(key_digest: @digest, budget_date: Time.current.utc.to_date, requests_used: 112)
+      browser.get "/dashboard"
+      assert_equal 200, browser.response.status
+      assert_equal 8, requests.size
+      assert_includes browser.response.body, "Provider requests this load: 0. Cache hits: 8."
+      assert_not_includes browser.response.body.downcase, "market cap"
+      assert_not_includes browser.response.body.downcase, "market-cap"
+      assert_not_includes browser.response.body.downcase, "market capitalization"
+    end
+  ensure
+    previous_key.nil? ? ENV.delete("EQUIBLES_API_KEY") : ENV["EQUIBLES_API_KEY"] = previous_key
   end
 
   test "listing browsing shares the provider budget and stores no stock corpus" do
@@ -225,7 +320,7 @@ class MarketDashboardTest < ActiveSupport::TestCase
     ResearchSourceUsage.create!(key_digest: @digest, budget_date: Time.current.utc.to_date, requests_used: 119)
     Net::HTTP.stub(:start, ->(*) { flunk "Quota exhausted listing request" }) do
       assert_equal "local_quota", assert_raises(EquiblesClient::EvidenceError) {
-        MarketDashboard.new(api_key: @key).listings
+        MarketDashboard.new(api_key: @key).listings(query: "Uncached")
       }.message
     end
   end

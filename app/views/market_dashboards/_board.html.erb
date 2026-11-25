@@ -1,11 +1,11 @@
-<div data-market-ranking-date="<%= dashboard[:received_at].utc.to_date.iso8601 %>">
+<div>
   <% dashboard[:errors].each do |error| %><p role="alert" class="alert alert-warning"><%= error %></p><% end %>
   <section class="mb-6" aria-labelledby="market-five-heading">
-    <h2 id="market-five-heading">Top five / interactive price history</h2>
+    <h2 id="market-five-heading">Interactive price history</h2>
     <p class="text-sm text-muted-foreground">Each chart has its own range and cursor. Hover, touch or use the arrow keys to inspect a daily close. Quotes and historical sessions have separate dates.</p>
     <div data-dashboard-preferences <% if user_signed_in? %>data-owner-scope="<%= DashboardPreferences.scope(current_user) %>" data-preferences-url="<%= dashboard_preferences_path %>"<% end %>>
     <% if user_signed_in? %>
-      <p data-dashboard-persistence role="status" class="mb-3 text-sm text-muted-foreground">UI preferences restore with JavaScript; market data is freshly fetched.</p>
+      <p data-dashboard-persistence role="status" class="mb-3 text-sm text-muted-foreground">UI preferences restore with JavaScript; market data uses the shared server cache.</p>
     <% end %>
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <% colors = %w[#3b82f6 #059669 #d97706 #8b5cf6 #f43f5e] %>
@@ -21,8 +21,8 @@
         <%= render "detail", dashboard: dashboard %>
       </div>
     </section>
-    <aside class="min-w-0" aria-label="Top ten stock listings">
-      <%= render_card title: "Market leaders", subtitle: "Provider market-cap ranking / retrieved #{dashboard[:received_at].utc.iso8601}" do %>
+    <aside class="min-w-0" aria-label="Stock listings">
+      <%= render_card title: "Stocks", subtitle: "Default watchlist / last provider fetch #{dashboard[:received_at].utc.iso8601}" do %>
         <div class="p-4 pt-0">
           <% dashboard[:stocks].each_with_index do |stock, index| %>
             <%= form_with url: refresh_market_dashboard_path, method: :post, data: { turbo: false, action: "submit->market-dashboard#select" }, class: "border-b py-3" do |form| %>
@@ -33,7 +33,6 @@
                   <span><span class="text-xs text-muted-foreground"><%= index + 1 %>.</span> <strong><%= stock[:ticker] %></strong><span class="block text-sm"><%= stock[:name] %></span></span>
                   <span data-market-price="<%= stock[:ticker] %>" data-market-quote-source="<%= stock[:quote]&.[]("source_at") %>"><%= stock[:quote] ? number_to_currency(stock[:quote]["price"]) : "Unavailable" %></span>
                 </span>
-                <% if stock[:market_cap] %><span class="text-xs text-muted-foreground">Market cap <%= number_to_human(stock[:market_cap], units: { billion: "B", trillion: "T", million: "M" }, precision: 3) %></span><% end %>
               </button>
             <% end %>
           <% end %>

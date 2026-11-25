@@ -88,6 +88,51 @@ bundle exec ruby bin/rails test test/integration/application_shell_test.rb
 SECRET_KEY_BASE_DUMMY=1 bundle exec ruby bin/rails assets:precompile
 ```
 
+### Stock picker flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Picker as StockPicker Controller
+    participant Form as Rails Form
+    participant Route as dashboard_listings_path
+    participant Panel as Suggestions Panel
+
+    User->>Form: Focus stock input
+    Form->>Picker: open
+    Picker->>Panel: Display listbox panel
+
+    User->>Form: Type symbol or company
+    Form->>Picker: schedule
+    Picker->>Route: Search current query
+    Route-->>Picker: Listing results
+    Picker->>Panel: Render options
+    Picker->>Form: Update ARIA expanded state
+
+    User->>Form: Navigate with keyboard
+    Form->>Picker: key
+    Picker->>Panel: Highlight selected option
+
+    opt More results available
+        User->>Panel: Select Load more listings
+        Panel->>Picker: more
+        Picker->>Route: Request next page
+        Route-->>Picker: Additional listings
+        Picker->>Panel: Append options
+    end
+
+    alt Submit search
+        User->>Form: Submit
+        Form->>Picker: search
+        Picker->>Route: GET selected query
+        Route-->>User: Dashboard or listing response
+    else Click outside
+        User->>Form: Click outside or leave focus
+        Form->>Picker: outside / blur
+        Picker->>Panel: Hide panel
+    end
+```
+
 ## Application features
 
 - Account registration, sign-in, and password recovery through Devise.
@@ -797,49 +842,51 @@ Official reference: [REST API](https://equibles.com/docs/api), [authentication](
 `/` redirects to `/dashboard` for both authenticated users and guests.
 `/dashboard` is also the default sign-in destination. Dashboard display, stock
 selection and refreshes do not require authentication. Guests receive the same
-fresh provider data and interactive charts, without reading or saving any
+provider data and interactive charts, without reading or saving any
 account-owned preferences. Preference endpoints remain authenticated.
 An explicit stored destination still wins. `/market_dashboard` aliases it;
 the old `/portfolio_demo` redirects there, while public fictional scenarios now
 live at `/portfolio_examples`. Provider display remains **local and gated**.
-A GET requests fresh data server-side, including without JavaScript.
-The ten US listings are
-ranked by Equibles market capitalization (`market=US`, `sortBy=marketcap`,
-`sortAscending=false`, `limit=10`). Share classes remain separate listings;
-this is the provider-covered universe, not ten distinct companies. Initial loading
-uses eight exchanges: screener, one `/v1/quotes` batch, five daily histories and
-selected-stock diluted EPS; a selection outside the first five adds one history.
+A GET loads data server-side, including without JavaScript. Market-cap metrics
+and ranking have been removed. The initial view uses an explicit, unranked
+watchlist (`AAPL`, `MSFT`, `NVDA`, `AMZN`, `GOOG`, `GOOGL`, `META`, `TSLA`,
+`BRK-B`, `JPM`), not a screener's market-cap sort. Share classes remain separate
+listings. A cold initial load uses eight exchanges: exact-ticker profiles, one
+`/v1/quotes` batch, five daily histories and selected-stock diluted EPS.
+An initial selection outside the first five adds one history when not cached.
 The selected-stock heading is a searchable symbol/company combobox. Clicking it
 opens the provider-covered US stock list; typing searches symbols and company
 names with a 500ms debounce. `GET /dashboard/listings` uses `/v1/listings` in
 50-row pages, with explicit load-more controls, optional company names and
 keyboard selection. Empty searches use `market=US`; text searches use `query`
 without the incompatible market filter, then exclude international listings
-and exchange-traded products. Results are in-page only, not a retained catalogue.
+and exchange-traded products. Search pages use the same bounded server-memory
+cache as stock data, not a durable catalogue or full-universe bulk download.
 The same endpoint has a non-JavaScript search page whose links select a stock
 through `/dashboard?selected=SYMBOL`.
-Selecting a stock outside the top ten loads its own profile, quote, daily chart
-and quarterly EPS in the existing detail panel without replacing the ranked list.
-This costs four provider calls; a full ranked-page reload with an outside
-selection costs eleven. Every search page consumes one call from the same
-shared-key daily allowance. Missing provider coverage stays explicitly unavailable.
+Selecting a stock outside the watchlist loads its own profile, quote, daily chart
+and quarterly EPS in the existing detail panel without replacing the watchlist.
+A completely cold detail uses four calls; a cold overview with an outside
+selection uses eleven. A cold search page consumes one call. Cache hits make
+no provider request or quota reservation. Missing coverage stays unavailable.
 Five independently colored charts are server-rendered SVGs enhanced by Stimulus.
 Range controls and keyboard/pointer cursors are independent. Charts and forms
 remain usable without JavaScript. Stimulus manages preference restoration,
 debounced Redis writes, cancellation and generation guards on disconnect/
 reconnect. Board replacement reapplies ranges without another preference read.
 A chart-led layout has a selected-stock panel,
-market-leader list, dated OHLC metrics and reported earnings. No Google artwork,
+watchlist, dated OHLC metrics and reported earnings. No Google artwork,
 invented figures, OpenAI calls, trading or screener-price substitution is used.
 
-Quotes refresh every900,000ms (15 minutes) **while visible**, using one batch call
+Quotes are checked every900,000ms (15 minutes) **while visible**, using a cached batch
 for all ten listings plus an independently selected stock when necessary
 (up to eleven symbols, within the provider's 25-symbol batch limit).
 Hiding the page pauses the timer; a due refresh runs on
 return. Requests never overlap within the widget. Provider/auth/quota/network
 errors pause automatic work and explicitly mark previous figures as not current.
-Refreshes do not run in background jobs. Rankings are reloaded on UTC-day rollover
-or manual refresh; the current selected listing is preserved even outside the top ten.
+Refreshes do not run in background jobs. Manual refresh reloads the watchlist
+through the cache, not a cache-bypassing paid request. The selected listing is
+preserved even outside the watchlist.
 Stock selection fetches a profile, quote, bounded daily history and quarterly EPS; changing
 chart ranges is local and consumes no requests. Non-JavaScript load/selection
 forms remain usable, without claiming automatic updates.
@@ -861,7 +908,31 @@ MARKET_DASHBOARD_ENABLED=1 docker compose --env-file .env --env-file .env.docker
 The environment files remain protected/ignored. Never print interpolated Compose
 configuration, credentials or raw provider responses. Removing the key or
 disabling the flag stops further dashboard access; a key's presence does not
-authorize AI requests, caching or hosted redistribution.
+authorize AI requests, durable market-data retention or hosted redistribution.
+
+**Shared temporary cache.** `MarketDashboardCache` uses a bounded32 MiB
+`ActiveSupport::Cache::MemoryStore` inside the web process, independent of the
+development environment's otherwise-disabled Rails cache. Quotes expire for
+reuse after15 minutes; profiles, listing-search pages, daily history and EPS
+after24 hours. Keys include environment, irreversible provider-key digest,
+operation and arguments; changing the key cannot reuse another key's entries.
+Cached profile/quote batches also populate per-symbol entries, so selecting an
+already-loaded stock or requesting a different batch can reuse the same readings
+without extra calls. Reassembled batches inherit the earliest component expiry.
+Cold loads of the same cache entry are serialized to avoid duplicate concurrent
+provider requests. Failed, missing and partial quote/profile responses are not
+cached as successful data. Logical expiry prevents reuse, not a guarantee of
+exact physical-memory erasure. The cache is shared by tabs/users served by the
+same web process, and clears on restart/rebuild; separate web processes have
+separate caches. No market data is put in Redis AOF, localStorage, SQL or backups.
+The page reports actual provider requests, cache hits and the retained provider
+fetch timestamp, rather than claiming a cache hit is a new provider reading.
+Fresh entries remain usable after the daily allowance is exhausted; cold or
+expired entries still obey that allowance. There is no stale-on-error fallback.
+This is local transient reuse, not confirmation of durable caching, licensed
+redistribution or production/hosted/mobile rights. Equibles' current
+[distribution terms](https://equibles.com/legal/terms) explicitly exclude quote
+and historical-price redistribution absent written consent/Enterprise rights.
 
 When the flag is disabled, Dashboard is still a public200 page with an
 operator notice; paid refresh is denied. The reviewed OpenAPI has no verified
@@ -869,7 +940,7 @@ renewal notification/webhook/stream endpoint. Visible15-minute snapshot checks
 cannot promise synchronization with every provider renewal. Identical source
 timestamps are not reported as newly published readings.
 
-**Persistence is UI metadata only.** An authenticated, CSRF-protected
+**Durable/browser persistence is UI metadata only.** An authenticated, CSRF-protected
 `GET`/`PUT /dashboard/preferences` validates a versioned selected ticker and at
 most ten chart ranges. Redis keys are environment/owner scoped and stable across
 web rebuilds; browser keys use an opaque owner HMAC. Redis expires preferences
@@ -877,13 +948,13 @@ after24 hours. localStorage keeps only a dated preference envelope; expired
 envelopes are rejected/deleted on the next read, not promised physically erased
 while an unused browser remains closed. Local preferences restore ranges first,
 otherwise Redis restores them; Redis restores selected listings for the next
-fresh server request. UI preference writes are last-writer-wins, not a financial
+cache-backed server request. UI preference writes are last-writer-wins, not a financial
 ledger. No quote/history/EPS/profile text, credentials or private account payload
 is persisted in either store. Storage and Redis failures are visible, not
 success-shaped backups. Redis AOF (`appendfsync everysec`) and its persistent
 Compose volume provide crash persistence, **not a tested independent/offsite
-backup or zero-loss guarantee**. Licensed snapshot caching remains blocked
-pending confirmed rights.
+backup or zero-loss guarantee**. Durable licensed snapshot retention and hosted
+distribution remain gated by confirmed rights; the transient process cache is separate.
 
 Quotes retain exact ticker/USD identity, provider market/session time and receipt
 time. Delayed quotes are supported and labelled; stale, malformed, wrong-currency
@@ -899,16 +970,16 @@ candles. Ranges show up to5/22/132/all captured sessions (5D/1M/6M/1Y), with
 actual first/last dates. Historical changes and OHLC are dated daily-session
 figures, not today's intraday changes; unavailable history draws no fake line.
 
-Prices, financial facts and profile text remain in the response, not SQL,
-embeddings, sessions or a shared watchlist. Pages use no-store and no Turbo
+Prices, financial facts and profile text remain in the response and bounded
+process cache, not SQL, embeddings, sessions or browser storage. Pages use no-store and no Turbo
 cache. Only quota receipts with irreversible key digest and UTC date/count are
 stored through existing `ResearchSourceUsage`. Each exchange reserves capacity
 atomically before networking and shares key-group accounting with REST/MCP and
 queued research holds. The previous30-request ceiling is now120 requests/key/UTC
 day, a bounded implementation assumption for the requested automatic dashboard.
 A continuously visible tab needs roughly96 quote batches/day plus initial/detail
-work. Extra tabs, reloads or selections can exhaust this allowance; there is no
-shared retained market-data cache to silently deduplicate them. Remote clients can
+work before accounting for cache reuse. Warm reloads, repeated selections and
+searches reuse entries without spending allowance. Cold/expired requests and remote clients can
 consume additional allowance. Observed exhaustion/auth failures stop later calls;
 accepted errors/timeouts keep reservations and there are no retries. A 20-second
 admission deadline stops starting further exchanges; an already accepted request

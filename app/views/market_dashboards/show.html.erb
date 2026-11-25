@@ -5,14 +5,17 @@
     <div>
       <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">Equibles / private portfolio showcase</p>
       <h1>Dashboard</h1>
-      <p class="text-muted-foreground">Ten leading US listings by market capitalization. Share classes are separate listings, not ten distinct companies.</p>
+      <p class="text-muted-foreground">Explore US stocks by symbol or company name. The default watchlist is not a ranking.</p>
     </div>
     <%= form_with url: refresh_market_dashboard_path, method: :post, data: { turbo: false, market_dashboard_target: "form", action: "submit->market-dashboard#start" } do |form| %>
       <%= form.hidden_field :mode, value: "leaders" %>
-      <%= render_button "Load / refresh top ten", type: :submit, disabled: @disabled %>
+      <%= render_button "Load / refresh stocks", type: :submit, disabled: @disabled %>
     <% end %>
   </header>
-  <p role="status" aria-live="polite" data-market-dashboard-target="status" class="mb-4 text-sm text-muted-foreground">Refreshes every15 minutes while visible. Delayed quotes lag the market; refresh cadence does not remove the delay. Local shared-key cap:120 requests per UTC day.</p>
+  <p role="status" aria-live="polite" data-market-dashboard-target="status" class="mb-4 text-sm text-muted-foreground">Quotes are cached for15 minutes; stock names, listings, daily history and earnings for24 hours. Checks run every15 minutes while visible. Delayed quotes remain delayed. Local shared-key cap:120 requests per UTC day.</p>
+  <% if @dashboard %>
+    <p class="mb-4 text-sm text-muted-foreground">Provider requests this load: <%= @dashboard[:requests] || 0 %>. Cache hits: <%= @dashboard[:cache_hits] || 0 %>. Last provider fetch: <%= @dashboard[:received_at].utc.iso8601 %>.</p>
+  <% end %>
   <% if @disabled %>
     <p role="status">Provider data is disabled by the operator. No paid requests are made; the Dashboard remains your sign-in destination.</p>
   <% end %>
@@ -30,5 +33,5 @@
       <% end %>
     <% end %>
   </div>
-  <p class="mt-4 text-sm text-muted-foreground">Market data lives only in the current no-store page. Rankings and financial metrics have their own dates; a new quote does not make old fundamentals current. Missing data remains unavailable.</p>
+  <p class="mt-4 text-sm text-muted-foreground">A bounded server-memory cache avoids repeated provider calls across page loads. It clears on server restart; expired entries are fetched again. No market data is saved in browser storage or disk backups. Financial metrics retain their source dates; a new quote does not make old fundamentals current.</p>
 </div>

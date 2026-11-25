@@ -81,7 +81,7 @@ class MarketDashboardsController < ApplicationController
       else
         partial = mode == "detail" ? "detail" : "board"
         render json: { html: render_to_string(partial: partial, formats: [:html], locals: { dashboard: @dashboard }),
-          errors: @dashboard[:errors], received_at: @dashboard[:received_at] }
+          errors: @dashboard[:errors], received_at: @dashboard[:received_at], requests: @dashboard[:requests], cache_hits: @dashboard[:cache_hits] }
       end
       return
     end
