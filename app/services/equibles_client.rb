@@ -16,7 +16,7 @@ class EquiblesClient
   end
 
   def profiles(tickers)
-    unless tickers.is_a?(Array) && tickers.length.between?(1, 3) &&
+    unless tickers.is_a?(Array) && tickers.length.between?(1, 10) &&
            tickers.all? { |ticker| ticker.is_a?(String) && ticker.match?(/\A[A-Z][A-Z0-9-]{0,19}\z/) }
       raise EvidenceError, "invalid_instrument"
     end
@@ -70,29 +70,40 @@ class EquiblesClient
     raise EvidenceError, "malformed_response"
   end
 
-  def top_stocks
-    data = data!("/screener/stocks", market: "US", sortBy: "marketcap", sortAscending: false, limit: 10)
+  def listings(query: "", offset: 0)
+    unless query.is_a?(String) && query.length <= 80 && !query.match?(/[[:cntrl:]]/) &&
+           offset.is_a?(Integer) && offset.between?(0, 1_000_000)
+      raise EvidenceError, "invalid_listing_search"
+    end
+    parameters = { limit: 50, offset: offset }
+    parameters.merge!(query.empty? ? { market: "US" } : { query: query })
+    data = data!("/listings", parameters)
     rows = data["data"]
-    raise EvidenceError, "malformed_response" unless rows.is_a?(Array) && rows.length.between?(1, 10)
-    result = rows.each_with_object({}) do |row, stocks|
-      unless row.is_a?(Hash) && row["ticker"].is_a?(String) &&
+    meta = data["meta"]
+    unless rows.is_a?(Array) && rows.size <= 50 && meta.is_a?(Hash) &&
+           meta["offset"] == offset && meta["count"] == rows.size &&
+           [true, false].include?(meta["hasMore"]) && (!meta["hasMore"] || rows.any?)
+      raise EvidenceError, "malformed_response"
+    end
+    seen = []
+    stocks = rows.filter_map do |row|
+      raise EvidenceError, "malformed_response" unless row.is_a?(Hash) && row["market"].is_a?(String)
+      next unless row["market"] == "US"
+      unless row["currency"] == "USD" && row["ticker"].is_a?(String) &&
              row["ticker"].match?(/\A[A-Z][A-Z0-9-]{0,19}\z/) &&
-             row["name"].is_a?(String) && row["name"].length.between?(1, 200) &&
-             [nil, "US"].include?(row["market"]) && [nil, "USD"].include?(row["currency"]) &&
-             row["marketCap"].is_a?(Numeric) && BigDecimal(row["marketCap"].to_s).finite? && row["marketCap"].positive?
+             (row["companyName"].nil? || (row["companyName"].is_a?(String) && row["companyName"].length.between?(1, 200)))
         raise EvidenceError, "malformed_response"
       end
-      raise EvidenceError, "identity_mismatch" if stocks.key?(row["ticker"])
-      stocks[row["ticker"]] = row.slice("name", "marketCap")
+      raise EvidenceError, "identity_mismatch" if seen.include?(row["ticker"])
+      seen << row["ticker"]
+      next if row["exchangeTradedProduct"] == true
+      { ticker: row["ticker"], name: row["companyName"] }
     end
-    unless result.values.map { |row| row["marketCap"] } == result.values.map { |row| row["marketCap"] }.sort.reverse
-      raise EvidenceError, "invalid_ranking"
-    end
-    result
+    { stocks: stocks, next_offset: meta["hasMore"] ? offset + rows.size : nil }
   end
 
   def snapshots(tickers)
-    unless tickers.is_a?(Array) && tickers.length.between?(1, 10) && tickers.uniq == tickers &&
+    unless tickers.is_a?(Array) && tickers.length.between?(1, 11) && tickers.uniq == tickers &&
            tickers.all? { |ticker| ticker.is_a?(String) && ticker.match?(/\A[A-Z][A-Z0-9-]{0,19}\z/) }
       raise EvidenceError, "invalid_instrument"
     end

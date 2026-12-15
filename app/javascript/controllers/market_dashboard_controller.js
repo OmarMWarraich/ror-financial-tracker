@@ -58,9 +58,7 @@ export default class extends Controller {
   async refresh(rerank = false) {
     if (this.busy || this.disconnected) return
     const generation = this.generation
-    const ranking = this.boardTarget.querySelector("[data-market-ranking-date]")
-    const today = new Date().toISOString().slice(0, 10)
-    const mode = rerank || !this.hasListings() || ranking?.dataset.marketRankingDate !== today ? "leaders" : "quotes"
+    const mode = rerank || !this.hasListings() ? "leaders" : "quotes"
     const tickers = Array.from(this.boardTarget.querySelectorAll("[data-market-listing]")).map(node => node.dataset.marketListing).join(",")
     try {
       const result = await this.request(mode, tickers)
@@ -76,7 +74,7 @@ export default class extends Controller {
       this.stopped = result.errors.length > 0
       this.statusTarget.textContent = this.stopped
         ? `Refresh incomplete: ${result.errors.join(" ")} Automatic requests paused; use manual refresh.`
-        : `Equibles checked ${result.received_at}${renewed === null ? "" : `; ${renewed} listings have new source timestamps`}. Next check in15 minutes while visible. Fundamentals keep their captured dates.`
+        : `Last provider fetch ${result.received_at}; ${result.requests || 0} provider requests, ${result.cache_hits || 0} cache hits${renewed === null ? "" : `; ${renewed} listings have new source timestamps`}. Next check in15 minutes while visible. Fundamentals keep their captured dates.`
     } catch (error) {
       if (!this.disconnected && generation === this.generation) {
         this.stopped = true
@@ -89,10 +87,19 @@ export default class extends Controller {
 
   async select(event) {
     event.preventDefault()
-    if (this.busy) return
+    await this.loadSelection(new FormData(event.currentTarget).get("tickers"))
+  }
+
+  async pick(event) {
+    await this.loadSelection(event.detail.ticker)
+  }
+
+  async loadSelection(ticker) {
+    if (this.busy) {
+      this.statusTarget.textContent = "A data request is in progress. Select the stock again when it finishes."
+      return
+    }
     const generation = this.generation
-    const ticker = new FormData(event.currentTarget).get("tickers")
-    const listing = Array.from(this.boardTarget.querySelectorAll("[data-market-listing]")).find(node => node.dataset.marketListing === ticker)
     try {
       const result = await this.request("detail", ticker)
       if (this.disconnected || generation !== this.generation) return
@@ -102,10 +109,8 @@ export default class extends Controller {
         this.preferencesDirty = true
         this.savePreferences()
       }
-      const heading = this.boardTarget.querySelector("[data-market-detail] h3, [data-market-detail] h2")
-      if (heading && listing) heading.textContent = listing.dataset.marketName
       if (result.errors.length) this.stopped = true
-      this.statusTarget.textContent = result.errors.length ? result.errors.join(" ") : `Selected ${ticker}. Daily history and earnings retrieved ${result.received_at}.`
+      this.statusTarget.textContent = result.errors.length ? result.errors.join(" ") : `Selected ${ticker}. Last provider fetch ${result.received_at}; ${result.requests || 0} provider requests, ${result.cache_hits || 0} cache hits.`
     } catch (error) {
       if (!this.disconnected && generation === this.generation) {
         this.stopped = true
@@ -183,7 +188,7 @@ export default class extends Controller {
     this.preferencesStatus = node.querySelector("[data-dashboard-persistence]")
     if (this.preferencesKey) {
       this.applyPreferences()
-      this.preferencesStatus.textContent = "UI preferences preserved; market data freshly fetched."
+      this.preferencesStatus.textContent = "UI preferences preserved; market data uses the shared server cache."
       return
     }
     this.preferencesKey = `dashboard-ui:v1:${node.dataset.ownerScope}`
@@ -230,7 +235,7 @@ export default class extends Controller {
         this.preferences = remote
         this.applyPreferences()
       }
-      this.preferencesStatus.textContent = `${warning}UI preferences restored; prices are freshly fetched, not restored.`
+      this.preferencesStatus.textContent = `${warning}UI preferences restored; prices use the shared server cache, not browser preferences.`
     } catch (error) {
       if (!this.disconnected && this.generation === generation) {
         this.preferencesStatus.textContent = `${warning}Redis preferences unavailable: ${error.message}. UI changes can still be saved locally.`

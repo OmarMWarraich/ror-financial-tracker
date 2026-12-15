@@ -1,5 +1,6 @@
 class MarketDashboard
   DEFAULT_TICKERS = %w[AAPL MSFT NVDA].freeze
+  OVERVIEW_TICKERS = %w[AAPL MSFT NVDA AMZN GOOG GOOGL META TSLA BRK-B JPM].freeze
   DAILY_REQUESTS = 120
   DEADLINE = 20
 
@@ -25,6 +26,8 @@ class MarketDashboard
     @digest = Digest::SHA256.hexdigest(@key)
     @requests = 0
     @errors = []
+    @cache_hits = 0
+    @provider_received_at = nil
     @client_factory = client_factory || ->(key, on_request, on_headers) {
       EquiblesClient.new(api_key: key, on_request: on_request, on_headers: on_headers)
     }
@@ -32,51 +35,87 @@ class MarketDashboard
 
   def call(mode: "manual", selected_ticker: nil)
     raise EquiblesClient::EvidenceError, "invalid_dashboard_mode" unless %w[manual leaders quotes detail].include?(mode)
-    raise EquiblesClient::EvidenceError, "dashboard_disabled" unless self.class.enabled?
-    raise EquiblesClient::EvidenceError, "missing_credentials" if @key.empty? || @key.match?(/\s/)
-    raise EquiblesClient::EvidenceError, "invalid_credentials" unless @key.match?(/\Aeq_[^\s]{1,250}\z/)
-    raise EquiblesClient::EvidenceError, "database_transaction_open" if ApplicationRecord.connection.transaction_open?
-    @deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + DEADLINE
-    @client = @client_factory.call(@key, -> { reserve! }, ->(status, headers) { observe!(status, headers) })
+    selected_ticker = self.class.tickers(selected_ticker, limit: 1).first if selected_ticker
+    prepare!
     if mode != "manual"
-      profiles = mode == "leaders" ? capture("Market-cap ranking") { @client.top_stocks } : nil
-      symbols = mode == "leaders" ? (profiles || {}).keys : @tickers
-      readings = symbols.empty? ? {} : (capture("Batch quotes") { @client.snapshots(symbols) } || {})
+      profiles = if mode == "leaders"
+        capture("Company profiles") { cached(:profiles, OVERVIEW_TICKERS) }
+      elsif mode == "detail"
+        capture("Company profile") { cached(:profiles, @tickers) }
+      end
+      symbols = mode == "leaders" ? OVERVIEW_TICKERS : @tickers
+      symbols = symbols + [selected_ticker] if mode == "quotes" && selected_ticker && !symbols.include?(selected_ticker)
+      readings = symbols.empty? ? {} : (capture("Batch quotes") { cached(:snapshots, symbols) } || {})
       stocks = symbols.map do |ticker|
         reading = readings[ticker]
         if reading.nil? || reading[:error]
           @errors << "#{ticker} quote: #{reading&.[](:error)&.humanize || 'Unavailable'}."
         end
         { ticker: ticker, name: profiles&.dig(ticker, "name") || ticker,
-          market_cap: profiles&.dig(ticker, "marketCap"), quote: reading&.[](:quote) }
+          quote: reading&.[](:quote) }
       end
       if mode == "leaders"
         stocks.first(5).each do |stock|
-          stock[:history] = capture("#{stock[:ticker]} history") { @client.history(stock[:ticker]) }
+          stock[:history] = capture("#{stock[:ticker]} history") { cached(:history, stock[:ticker]) }
         end
       end
       selected = nil
       if %w[leaders detail].include?(mode) && stocks.any?
         chosen = selected_ticker ? stocks.find { |stock| stock[:ticker] == selected_ticker } : stocks.first
-        @errors << "Selected listing is no longer among the market leaders." if chosen.nil?
+        if chosen.nil? && selected_ticker
+          profile = capture("Selected company profile") { cached(:profiles, [selected_ticker]) }
+          reading = capture("Selected quote") { cached(:snapshots, [selected_ticker]) }&.[](selected_ticker)
+          @errors << "#{selected_ticker} quote: #{reading&.[](:error)&.humanize || 'Unavailable'}." if reading.nil? || reading[:error]
+          chosen = { ticker: selected_ticker, name: profile&.dig(selected_ticker, "name") || selected_ticker,
+            quote: reading&.[](:quote) }
+        end
         if chosen
-          selected = chosen.merge(history: chosen[:history] || capture("#{chosen[:ticker]} history") { @client.history(chosen[:ticker]) },
-            earnings: capture("#{chosen[:ticker]} earnings") { @client.earnings(chosen[:ticker]) })
+          selected = chosen.merge(history: chosen[:history] || capture("#{chosen[:ticker]} history") { cached(:history, chosen[:ticker]) },
+            earnings: capture("#{chosen[:ticker]} earnings") { cached(:earnings, chosen[:ticker]) })
         end
       end
-      return { stocks: stocks, selected: selected, errors: @errors, requests: @requests, received_at: Time.current.utc }
+      return { stocks: stocks, selected: selected, errors: @errors, requests: @requests, cache_hits: @cache_hits,
+        received_at: @provider_received_at || Time.current.utc }
     end
-    profiles = capture("Company profiles") { @client.profiles(@tickers) } || {}
+    profiles = capture("Company profiles") { cached(:profiles, @tickers) } || {}
     stocks = @tickers.map do |ticker|
-      quote = capture("#{ticker} quote") { @client.snapshot(ticker) }
-      earnings = capture("#{ticker} earnings") { @client.earnings(ticker) }
+      quote = capture("#{ticker} quote") { cached(:snapshot, ticker) }
+      earnings = capture("#{ticker} earnings") { cached(:earnings, ticker) }
       { ticker: ticker, name: profiles.dig(ticker, "name") || earnings&.[]("company_name") || ticker,
         sector: profiles.dig(ticker, "sector"), quote: quote, earnings: earnings }
     end
-    { stocks: stocks, errors: @errors, requests: @requests, received_at: Time.current.utc }
+    { stocks: stocks, errors: @errors, requests: @requests, cache_hits: @cache_hits,
+      received_at: @provider_received_at || Time.current.utc }
+  end
+
+  def listings(query: "", offset: 0)
+    unless query.is_a?(String) && query.length <= 80 && !query.match?(/[[:cntrl:]]/) &&
+           offset.is_a?(Integer) && offset.between?(0, 1_000_000)
+      raise EquiblesClient::EvidenceError, "invalid_listing_search"
+    end
+    prepare!
+    cached(:listings, query: query.strip, offset: offset)
   end
 
   private
+
+  def cached(operation, *arguments, **keywords)
+    entry = MarketDashboardCache.fetch(@digest, operation, arguments, keywords) do
+      @client.public_send(operation, *arguments, **keywords)
+    end
+    @cache_hits += 1 if entry[:hit]
+    @provider_received_at = [@provider_received_at, entry[:fetched_at]].compact.max
+    entry[:data]
+  end
+
+  def prepare!
+    raise EquiblesClient::EvidenceError, "dashboard_disabled" unless self.class.enabled?
+    raise EquiblesClient::EvidenceError, "missing_credentials" if @key.empty? || @key.match?(/\s/)
+    raise EquiblesClient::EvidenceError, "invalid_credentials" unless @key.match?(/\Aeq_[^\s]{1,250}\z/)
+    raise EquiblesClient::EvidenceError, "database_transaction_open" if ApplicationRecord.connection.transaction_open?
+    @deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + DEADLINE
+    @client = @client_factory.call(@key, -> { reserve! }, ->(status, headers) { observe!(status, headers) })
+  end
 
   def reserve!
     raise EquiblesClient::EvidenceError, @stop if @stop

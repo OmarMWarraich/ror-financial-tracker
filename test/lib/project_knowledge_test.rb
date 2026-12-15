@@ -18,23 +18,32 @@ class ProjectKnowledgeTest < Minitest::Test
     end
   end
 
-  def test_live_market_dashboard_does_not_claim_cache_redistribution_or_ai_approval
+  def test_local_market_dashboard_distinguishes_memory_cache_from_durable_or_distribution_approval
     result = @knowledge.search("C01 dashboard").first
     assert_equal "equibles-market-dashboard", result["id"]
     assert_equal "implemented", result["status"]
-    assert_includes result["summary"], "production source denied"
-    assert_includes result["summary"], "no AI/trading/commercial readiness"
-    assert_includes result["summary"], "Shared atomic120/key/UTC-day cap"
+    assert_includes result["summary"], "MARKET_DASHBOARD_ENABLED defaults0 and cannot enable production"
+    assert_match(/no AI\/trading\/commercial readiness/i, result["summary"])
+    assert_includes result["summary"], "Shared atomic120/key/UTC-day allowance"
     assert_includes result["summary"], "900000ms"
-    assert_includes result["summary"], "discrete EPS periods/dates/unit/split basis"
-    assert_match(/exact named billing\/expiry/i, result["summary"])
-    assert_includes result["summary"], "no licensed quote/history/EPS/profile/private-account/credential persistence"
-    assert_includes result["summary"], "not independently verified/offsite backup"
-    assert_includes result["summary"], "browser HMAC namespace opaque"
+    assert_includes result["summary"], "at most4 discrete diluted EPS quarters"
+    assert_includes result["summary"], "date-only source/period/filed dates, units and split basis"
+    assert_includes result["summary"], "named account/billing/expiry remain open"
+    assert_includes result["summary"], "no market-data Redis AOF/localStorage/SQL/embedding/session/disk backup"
+    assert_includes result["summary"], "not independent/offsite backup or zero loss"
+    assert_includes result["summary"], "browser HMAC scope is opaque"
     assert_includes result["summary"], "GET/PUT dashboard/preferences"
     assert_includes result["summary"], "Rails/Hotwire only"
-    assert_includes result["summary"], "React removed"
+    assert_match(/React\/React DOM\/esbuild.*are removed/, result["summary"])
+    assert_includes result["summary"], "Market-cap fields, ranking request and labels are removed"
+    assert_includes result["summary"], "Shared bounded32 MiB"
+    assert_includes result["summary"], "quotes15min"
+    assert_includes result["summary"], "profiles/listing pages/daily history/EPS24h"
+    assert_includes result["summary"], "warm overview0 calls verified even at120 daily usage"
+    assert_includes result["summary"], "local transient reuse is not verified durable cache/redistribution/hosted/mobile permission"
     assert_includes result["sources"], "app/services/market_dashboard.rb"
+    assert_includes result["sources"], "app/services/market_dashboard_cache.rb"
+    assert_includes result["sources"], "https://equibles.com/legal/terms"
   end
 
   def test_distinguishes_unverified_api_access_from_provider_fact
