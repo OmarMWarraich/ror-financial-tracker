@@ -73,9 +73,11 @@ Reduced-motion preferences minimize animations; Turbo caching removes stale
 toasts so they do not reappear when navigating back. Inline page warnings stay
 visible.
 
-The top bar offers Light (default), Grey (charcoal), Dark and Ground themes.
-Ground uses soil-brown surfaces, warm sand text, clay accents and high-contrast
-status colors. Selection is local to this browser, persisted in `localStorage`, and synchronized across
+The top bar offers Light (default), Grey (charcoal), Dark, Ground and Green
+themes. Ground uses soil-brown surfaces, warm sand text and clay accents; Green
+uses deep forest surfaces, pale sage text and fern accents. Both include
+high-contrast status colors. Selection is local to this browser, persisted in
+`localStorage`, and synchronized across
 tabs and Turbo navigation. `app/javascript/theme.js` is a small, blocking
 Sprockets asset before stylesheets so a saved theme applies before first paint;
 it does not introduce another JavaScript pipeline. Without JavaScript the

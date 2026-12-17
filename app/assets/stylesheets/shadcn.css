@@ -33,7 +33,7 @@
   --attention: 32 81% 29%;
   --attention-foreground: 0 0% 98%;
 }
-.dark, .grey, .ground {
+.dark, .grey, .ground, .green {
   color-scheme: dark;
   --canvas: 240 6% 8%;
   --background: 240 6% 10%;
@@ -119,6 +119,36 @@
   --info-foreground: 28 35% 10%;
   --attention: 39 88% 70%;
   --attention-foreground: 28 35% 10%;
+}
+.green {
+  color-scheme: dark;
+  --canvas: 145 30% 7%;
+  --background: 142 28% 10%;
+  --foreground: 85 28% 92%;
+  --card: 140 24% 13%;
+  --card-foreground: 85 28% 92%;
+  --popover: 140 22% 15%;
+  --popover-foreground: 85 28% 92%;
+  --primary: 124 40% 66%;
+  --primary-foreground: 145 38% 9%;
+  --secondary: 138 20% 21%;
+  --secondary-foreground: 85 28% 92%;
+  --muted: 140 17% 19%;
+  --muted-foreground: 105 16% 72%;
+  --accent: 130 23% 27%;
+  --accent-foreground: 85 28% 92%;
+  --destructive: 4 78% 72%;
+  --destructive-foreground: 145 38% 9%;
+  --border: 138 18% 32%;
+  --input: 128 18% 45%;
+  --ring: 124 40% 66%;
+
+  --success: 108 45% 65%;
+  --success-foreground: 145 38% 9%;
+  --info: 183 58% 68%;
+  --info-foreground: 145 38% 9%;
+  --attention: 42 86% 69%;
+  --attention-foreground: 145 38% 9%;
 }
 
 @layer base {
