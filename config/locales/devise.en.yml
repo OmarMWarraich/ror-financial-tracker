@@ -3,7 +3,7 @@
 en:
   devise:
     shared:
-      password_requirements: "Use at least %{count} characters, including at least one number and one special character."
+      password_requirements: "Use %{min} to %{max} characters, including at least one number and one special character."
     confirmations:
       confirmed: "Your email address has been successfully confirmed."
       send_instructions: "You will receive an email with instructions for how to confirm your email address in a few minutes."

@@ -77,15 +77,15 @@ class ApplicationShellTest < Minitest::Test
   def test_registration_form_explains_password_requirements
     get "https://example.org/users/sign_up"
     assert_equal 200, last_response.status
-    assert_includes last_response.body, "including at least one number and one special character"
+    assert_includes last_response.body, "Use 14 to 25 characters, including at least one number and one special character"
   end
 
   def test_registration_rejects_a_password_without_a_number
     original_user_count = User.count
     post "https://example.org/users", user: {
       email: "weak-password-#{SecureRandom.hex(6)}@example.test",
-      password: "Password!",
-      password_confirmation: "Password!"
+      password: "StrongPassword!",
+      password_confirmation: "StrongPassword!"
     }
 
     assert_equal original_user_count, User.count

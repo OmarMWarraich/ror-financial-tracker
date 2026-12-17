@@ -8,7 +8,7 @@
     <%= f.label :password, t('.new_password') %>
     <%= f.password_field :password, autofocus: true, class: 'form-control'  %>
 
-    <small class="form-text text-muted"><%= t('devise.shared.password_requirements', count: Devise.password_length.min) %></small>
+    <small class="form-text text-muted"><%= t('devise.shared.password_requirements', min: Devise.password_length.min, max: Devise.password_length.max) %></small>
   </div>
 
   <div class="form-group">

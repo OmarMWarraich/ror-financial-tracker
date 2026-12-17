@@ -676,11 +676,12 @@
       "todo",
       "plan",
       "knowledge maintenance",
-      "commit"
+      "commit",
+      "commit message"
     ],
-    "summary": "Before each response, assess available context and reuse relevant session evidence; avoid redundant retrieval and unnecessary tool calls. Before substantial work, retrieve only missing, uncertain, or stale task-relevant facts. In a new or resumed session, do not assume memory parity: check decisions, implementation status, sources, and freshness; retrieve relevant records once if applicability is unknown and verify unresolved details. Reconcile conflicts with current code and explicit user decisions. Review staged changes against the store before every authorized commit; include affected fact, decision, implementation-status, and source updates in that same commit. Preserve IDs and actual dates, validate tests and a representative query, and leave records unchanged when no reusable facts change. Retrieval is local lexical search with no model/network call; Copilot still uses inference. Instructions guide rather than enforce this workflow. plan.md and todo.md are ignored local files; GitHub agents need the shared retrieval files committed and pushed.",
+    "summary": "Before each response, assess available context and reuse relevant session evidence; avoid redundant retrieval and unnecessary tool calls. Before substantial work, retrieve only missing, uncertain, or stale task-relevant facts. In a new or resumed session, do not assume memory parity: check decisions, implementation status, sources, and freshness; retrieve relevant records once if applicability is unknown and verify unresolved details. Reconcile conflicts with current code and explicit user decisions. Review staged changes against the store before every authorized commit; include affected fact, decision, implementation-status, and source updates in that same commit. Source Control AI commit-message generation uses the first-line format type(scope):subject without a space after the colon, with a conventional type and an affected-area scope; repo is the broad cross-cutting fallback. Preserve IDs and actual dates, validate tests and a representative query, and leave records unchanged when no reusable facts change. Retrieval is local lexical search with no model/network call; Copilot still uses inference. Instructions guide rather than enforce this workflow. plan.md and todo.md are ignored local files; GitHub agents need the shared retrieval files committed and pushed.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-18",
     "sources": [
       ".github/copilot-instructions.md",
       "lib/project_knowledge.rb",
@@ -1084,10 +1085,11 @@
       "special character",
       "sign-up password"
     ],
-    "summary": "The User model keeps Devise's configured6..128 character length and additionally requires every submitted password to contain at least one digit0-9 and one non-alphanumeric, non-whitespace character. This covers new registrations, password updates and password resets. The conditional validations do not force legacy users to rotate their password when they edit unrelated profile fields. Sign-up, account-edit and reset-password forms state the combined requirements.",
+    "summary": "Devise requires every submitted password to be14..25 characters and additionally requires at least one digit0-9 and one non-alphanumeric, non-whitespace character. This covers new registrations, password updates and password resets. The conditional complexity validations do not force legacy users to rotate their password when they edit unrelated profile fields. Sign-up, account-edit and reset-password forms state the combined requirements.",
     "status": "implemented",
     "updated_on": "2026-12-18",
     "sources": [
+      "config/initializers/devise.rb",
       "app/models/user.rb",
       "app/views/devise/registrations/new.html.erb",
       "app/views/devise/registrations/edit.html.erb",

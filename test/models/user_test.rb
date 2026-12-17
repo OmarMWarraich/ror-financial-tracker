@@ -15,10 +15,33 @@ class UserTest < ActiveSupport::TestCase
     assert_includes user.errors[:password], "must include at least one special character"
   end
 
-  test "password accepts a number and special character" do
-    user = User.new(email: "complex-password@example.test", password: "Password123!", password_confirmation: "Password123!")
+  test "password accepts a 14 character password with a number and special character" do
+    user = User.new(email: "complex-password@example.test", password: "SecurePass123!", password_confirmation: "SecurePass123!")
 
     assert_predicate user, :valid?
+  end
+
+  test "password accepts no more than 25 characters" do
+    password = "A" * 22 + "1a!"
+
+    user = User.new(email: "maximum-password@example.test", password:, password_confirmation: password)
+
+    assert_predicate user, :valid?
+  end
+
+  test "password rejects fewer than 14 characters" do
+    user = User.new(email: "short-password@example.test", password: "SecurePass12!", password_confirmation: "SecurePass12!")
+
+    assert_not user.valid?
+    assert user.errors.added?(:password, :too_short, count: 14)
+  end
+
+  test "password rejects more than 25 characters" do
+    password = "A" * 23 + "1a!"
+    user = User.new(email: "long-password@example.test", password:, password_confirmation: password)
+
+    assert_not user.valid?
+    assert user.errors.added?(:password, :too_long, count: 25)
   end
 
   test "editing an existing user does not require a password change" do
