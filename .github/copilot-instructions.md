@@ -47,6 +47,16 @@ until verified. If no reusable knowledge changes, leave records and their dates
 unchanged and state that the retrieval review required no updates. Do not create
 commits merely to satisfy this rule; commit only when authorized.
 
+# Commit Messages
+
+When generating text for the Source Control commit-message AI action, format the
+first line exactly as `type(scope):subject`, with no space after the colon. Always
+include a scope that identifies the affected feature or area; use `repo` for a
+broad, cross-cutting change. Use a conventional type such as `feat`, `fix`,
+`docs`, `refactor`, `test`, `chore`, `style`, `perf`, `build`, or `ci`. Keep the
+subject concise and imperative, and do not end it with a period. Example:
+`feat(auth):enforce-password-complexity`.
+
 Keep secrets, private account information, and raw chats out of the store.
 Read the current direction in [plan.md](../plan.md), not its superseded appendix,
 when that local file exists. [todo.md](../todo.md) and the plan are Git-ignored:
