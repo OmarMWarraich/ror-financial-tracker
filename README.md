@@ -30,6 +30,9 @@ bundle exec ruby bin/rails tailwindcss:build
 bin/dev
 ```
 
+`bin/dev` runs the bundled Foreman process manager, so `bundle install` must
+complete before starting the Rails and Tailwind development processes.
+
 Node packages supply Tailwind's theme plugins only. The typography plugin's
 selector parser is overridden to patched 6.1.5; keep this override until the
 plugin removes its vulnerable exact dependency. Do not upgrade Tailwind to v4
