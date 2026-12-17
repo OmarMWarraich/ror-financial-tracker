@@ -82,6 +82,7 @@ class UiComponentsTest < Minitest::Test
     assert_includes css, ".search-toolbar"
     assert_includes css, 'data-navigation-open'
     assert_includes css, ".grey"
+    assert_includes css, ".ground"
     assert_match(/color-scheme:\s*dark/, css)
     assert_includes css, "var(--canvas)"
     assert_includes css, ".theme-select"

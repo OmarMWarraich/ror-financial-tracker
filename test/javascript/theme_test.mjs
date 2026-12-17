@@ -64,12 +64,13 @@ test("light is the default and the theme control is hidden until JavaScript conn
   assert.equal(app.select.value, "light")
 })
 
-test("saved dark and grey palettes apply before the body is parsed", () => {
-  for (const theme of ["dark", "grey"]) {
+test("saved dark palettes apply before the body is parsed", () => {
+  for (const theme of ["dark", "grey", "ground"]) {
     const app = browser({ saved: theme })
     assert.equal(app.root.dataset.theme, theme)
     assert.equal(app.root.classList.contains("dark"), true)
     assert.equal(app.root.classList.contains("grey"), theme === "grey")
+    assert.equal(app.root.classList.contains("ground"), theme === "ground")
     assert.equal(app.root.classList.contains("unrelated-class"), true)
     app.mount()
     assert.equal(app.select.value, theme)
@@ -79,12 +80,13 @@ test("saved dark and grey palettes apply before the body is parsed", () => {
 test("all theme selections persist and survive Turbo navigation", () => {
   const app = browser()
   app.mount()
-  for (const theme of ["dark", "grey", "light"]) {
+  for (const theme of ["dark", "grey", "ground", "light"]) {
     app.choose(theme)
     assert.equal(app.values.get(key), theme)
     assert.equal(app.root.dataset.theme, theme)
     assert.equal(app.root.classList.contains("dark"), theme !== "light")
     assert.equal(app.root.classList.contains("grey"), theme === "grey")
+    assert.equal(app.root.classList.contains("ground"), theme === "ground")
     app.select.value = "stale"
     app.emit("turbo:load")
     assert.equal(app.select.value, theme)

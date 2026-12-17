@@ -95,7 +95,7 @@ class ApplicationShellTest < Minitest::Test
 
   def assert_theme_control(doc)
     assert_equal 1, doc.css("select[data-theme-selector]").length
-    assert_equal %w[light grey dark], doc.css("select[data-theme-selector] option").map { |option| option["value"] }
+    assert_equal %w[light grey dark ground], doc.css("select[data-theme-selector] option").map { |option| option["value"] }
     assert doc.at_css('label[for="appearance-theme"]')
     assert doc.at_css('[data-theme-control][hidden]')
     assert doc.at_css('#theme-status[role="status"]')

@@ -1,7 +1,7 @@
 // This non-module asset runs before stylesheets so saved themes apply before paint.
 (() => {
   const storageKey = "finance-tracker-theme"
-  const themes = ["light", "grey", "dark"]
+  const themes = ["light", "grey", "dark", "ground"]
 
   function storedTheme(value) {
     if (value === null) return "light"
@@ -27,6 +27,7 @@
     root.dataset.theme = theme
     root.classList.toggle("dark", theme !== "light")
     root.classList.toggle("grey", theme === "grey")
+    root.classList.toggle("ground", theme === "ground")
     document.querySelectorAll("[data-theme-selector]").forEach(select => { select.value = theme })
     document.querySelectorAll("[data-theme-control]").forEach(control => { control.hidden = false })
   }
