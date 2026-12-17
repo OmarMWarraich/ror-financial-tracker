@@ -13,7 +13,7 @@ class ApplicationShellTest < Minitest::Test
 
   def setup
     ActiveRecord::Base.connection.begin_transaction(joinable: false)
-    @user = User.create!(email: "shell-#{SecureRandom.hex(6)}@example.test", password: "example-password",
+    @user = User.create!(email: "shell-#{SecureRandom.hex(6)}@example.test", password: "Example-password1!",
                          first_name: "Example", last_name: "Reviewer")
   end
 
@@ -41,7 +41,7 @@ class ApplicationShellTest < Minitest::Test
   end
 
   def test_authenticated_shell_keeps_profile_signout_and_search_contracts
-    post "https://example.org/users/sign_in", user: { email: @user.email, password: "example-password" }
+    post "https://example.org/users/sign_in", user: { email: @user.email, password: "Example-password1!" }
     assert_equal 303, last_response.status
     get "https://example.org/my_portfolio"
     assert_equal 200, last_response.status
@@ -74,8 +74,27 @@ class ApplicationShellTest < Minitest::Test
     assert doc.at_css('input[name="user[remember_me]"][type="checkbox"]')
   end
 
+  def test_registration_form_explains_password_requirements
+    get "https://example.org/users/sign_up"
+    assert_equal 200, last_response.status
+    assert_includes last_response.body, "including at least one number and one special character"
+  end
+
+  def test_registration_rejects_a_password_without_a_number
+    original_user_count = User.count
+    post "https://example.org/users", user: {
+      email: "weak-password-#{SecureRandom.hex(6)}@example.test",
+      password: "Password!",
+      password_confirmation: "Password!"
+    }
+
+    assert_equal original_user_count, User.count
+    assert_equal 422, last_response.status
+    assert_includes last_response.body, "must include at least one number"
+  end
+
   def test_search_streams_replace_wrapped_frames_instead_of_nesting_duplicate_ids
-    post "https://example.org/users/sign_in", user: { email: @user.email, password: "example-password" }
+    post "https://example.org/users/sign_in", user: { email: @user.email, password: "Example-password1!" }
     stock = Stock.new(ticker: "SYNTH", name: "Synthetic test")
     Stock.stub(:new_lookup, stock) do
       2.times do

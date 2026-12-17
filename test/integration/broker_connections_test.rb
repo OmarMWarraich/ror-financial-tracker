@@ -19,8 +19,8 @@ class BrokerConnectionsTest < Minitest::Test
                                       deterministic_key: ENV.fetch("ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"),
                                       key_derivation_salt: ENV.fetch("ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"))
     ActiveRecord::Base.connection.begin_transaction(joinable: false)
-    @owner = User.create!(email: "monitor-owner-#{SecureRandom.hex(5)}@example.test", password: "example-password")
-    @other = User.create!(email: "monitor-other-#{SecureRandom.hex(5)}@example.test", password: "example-password")
+    @owner = User.create!(email: "monitor-owner-#{SecureRandom.hex(5)}@example.test", password: "Example-password1!")
+    @other = User.create!(email: "monitor-other-#{SecureRandom.hex(5)}@example.test", password: "Example-password1!")
     @key = "fakeKey" + SecureRandom.hex(24)
     @secret = Base64.strict_encode64("fake secret for offline tests only" * 2)
     @connection = @owner.broker_connections.create!(label: "Private test", api_key: @key, api_secret: @secret,
@@ -59,7 +59,7 @@ class BrokerConnectionsTest < Minitest::Test
     refute_includes raw["balance_payload"], "private"
     assert_equal @key, @connection.reload.api_key
     filtered = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
-      .filter("api_key" => @key, "api_secret" => @secret, "current_password" => "example-password",
+      .filter("api_key" => @key, "api_secret" => @secret, "current_password" => "Example-password1!",
               "account_identifier" => "account", "balance_payload" => "balances")
     assert filtered.values.all? { |value| value == "[FILTERED]" }
     refute_includes @connection.inspect, @secret
@@ -94,15 +94,15 @@ class BrokerConnectionsTest < Minitest::Test
   def test_cross_owner_routes_are_denied_and_mass_assignment_cannot_change_authority
     login(@other)
     %w[refresh request_elevation].each do |action|
-      post "https://example.org/broker_connections/#{@connection.id}/#{action}", current_password: "example-password"
+      post "https://example.org/broker_connections/#{@connection.id}/#{action}", current_password: "Example-password1!"
       assert_equal 404, last_response.status
     end
-    delete "https://example.org/broker_connections/#{@connection.id}", current_password: "example-password"
+    delete "https://example.org/broker_connections/#{@connection.id}", current_password: "Example-password1!"
     assert_equal 404, last_response.status
     assert_equal "pending", @connection.reload.state
     login(@owner)
     KrakenMonitoringPolicy.stub(:approved?, true) do
-      post "https://example.org/broker_connections", current_password: "example-password", owns_account: "1",
+      post "https://example.org/broker_connections", current_password: "Example-password1!", owns_account: "1",
         broker_connection: { label: "Owner-only", api_key: "newFakeKey" + SecureRandom.hex(12), api_secret: @secret,
                              user_id: @other.id, mode: "live", state: "verified", elevation_state: "active",
                              product: "securities" }
@@ -139,11 +139,11 @@ class BrokerConnectionsTest < Minitest::Test
         assert_equal 302, last_response.status
       end
       assert_operator @owner.reload.sensitive_action_locked_until, :>, Time.current
-      post "https://example.org/broker_connections", current_password: "example-password", owns_account: "1",
+      post "https://example.org/broker_connections", current_password: "Example-password1!", owns_account: "1",
         broker_connection: { label: "Still denied", api_key: "anotherKey", api_secret: @secret }
       assert_equal 1, @owner.broker_connections.count
       @owner.update!(sensitive_action_locked_until: 1.second.ago)
-      post "https://example.org/broker_connections", current_password: "example-password",
+      post "https://example.org/broker_connections", current_password: "Example-password1!",
         broker_connection: { label: "No ownership", api_key: "anotherKey", api_secret: @secret }
       assert_equal 1, @owner.broker_connections.count
     end
@@ -214,13 +214,13 @@ class BrokerConnectionsTest < Minitest::Test
   def test_elevation_is_request_only_and_disconnect_requires_password
     login(@owner)
     @connection.update!(state: "verified")
-    post "https://example.org/broker_connections/#{@connection.id}/request_elevation", current_password: "example-password"
+    post "https://example.org/broker_connections/#{@connection.id}/request_elevation", current_password: "Example-password1!"
     assert_equal 302, last_response.status
     assert_equal "requested", @connection.reload.elevation_state
     assert_equal "read_only", @connection.mode
     delete "https://example.org/broker_connections/#{@connection.id}", current_password: "wrong"
     assert_equal "verified", @connection.reload.state
-    delete "https://example.org/broker_connections/#{@connection.id}", current_password: "example-password"
+    delete "https://example.org/broker_connections/#{@connection.id}", current_password: "Example-password1!"
     assert_equal "disconnected", @connection.reload.state
     assert_nil @connection.api_key
     assert_nil @connection.api_secret
@@ -336,7 +336,7 @@ class BrokerConnectionsTest < Minitest::Test
 
   def login(user)
     clear_cookies
-    post "https://example.org/users/sign_in", user: { email: user.email, password: "example-password" }
+    post "https://example.org/users/sign_in", user: { email: user.email, password: "Example-password1!" }
     assert_equal 303, last_response.status
   end
 

@@ -15,7 +15,7 @@ class SandboxAccountClosureTest < ActionDispatch::IntegrationTest
   end
 
   test "ordinary account deletion without a sandbox preserves Devise behavior" do
-    user = User.create!(email: "ordinary-closure@example.invalid", password: "example-only-password")
+    user = User.create!(email: "ordinary-closure@example.invalid", password: "Example-only-password1!")
     sign_in user
     assert_difference "User.count", -1 do
       delete user_registration_path

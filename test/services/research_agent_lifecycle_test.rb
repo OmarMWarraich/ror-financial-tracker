@@ -314,7 +314,7 @@ class ResearchAgentLifecycleTest < ActiveSupport::TestCase
   end
 
   def owner
-    User.create!(email: "original-m5-#{SecureRandom.uuid}@example.test", password: "original-fixture-password").tap { |user| @users << user }
+    User.create!(email: "original-m5-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!").tap { |user| @users << user }
   end
 
   def submit(**options)

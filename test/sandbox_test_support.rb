@@ -6,7 +6,7 @@ require "minitest/mock"
 require "active_support/testing/time_helpers"
 
 module SandboxTestSupport
-  PASSWORD = "synthetic-test-password".freeze
+  PASSWORD = "Synthetic-test-password1!".freeze
 
   def setup
     super

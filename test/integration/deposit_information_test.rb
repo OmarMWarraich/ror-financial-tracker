@@ -13,8 +13,8 @@ class DepositInformationTest < Minitest::Test
 
   def setup
     ActiveRecord::Base.connection.begin_transaction(joinable: false)
-    @owner = User.create!(email: "deposit-owner-#{SecureRandom.hex(5)}@example.test", password: "example-password")
-    @other = User.create!(email: "deposit-other-#{SecureRandom.hex(5)}@example.test", password: "example-password")
+    @owner = User.create!(email: "deposit-owner-#{SecureRandom.hex(5)}@example.test", password: "Example-password1!")
+    @other = User.create!(email: "deposit-other-#{SecureRandom.hex(5)}@example.test", password: "Example-password1!")
   end
 
   def teardown
@@ -56,7 +56,7 @@ class DepositInformationTest < Minitest::Test
       assert_equal 422, last_response.status
       assert_equal 1, @owner.reload.sensitive_action_failures
       refute_includes last_response.body, 'value="wrong"'
-      post "https://example.org/deposit_information/check", current_password: "example-password",
+      post "https://example.org/deposit_information/check", current_password: "Example-password1!",
            user_id: @other.id, enabled: true, state: "verified"
       assert_equal 200, last_response.status
       assert_includes last_response.body, "no approval was granted"
@@ -72,11 +72,11 @@ class DepositInformationTest < Minitest::Test
     login(@owner)
     5.times { post "https://example.org/deposit_information/check", current_password: "wrong" }
     assert_operator @owner.reload.sensitive_action_locked_until, :>, Time.current
-    post "https://example.org/deposit_information/check", current_password: "example-password"
+    post "https://example.org/deposit_information/check", current_password: "Example-password1!"
     assert_equal 422, last_response.status
     assert_includes last_response.headers["cache-control"], "no-store"
     login(@other)
-    post "https://example.org/deposit_information/check", current_password: "example-password"
+    post "https://example.org/deposit_information/check", current_password: "Example-password1!"
     assert_equal 200, last_response.status
     assert_includes last_response.body, "Capability remains disabled"
   end
@@ -87,7 +87,7 @@ class DepositInformationTest < Minitest::Test
     assert_equal 403, last_response.status
     previous = ActionController::Base.allow_forgery_protection
     ActionController::Base.allow_forgery_protection = true
-    post "https://example.org/deposit_information/check", current_password: "example-password"
+    post "https://example.org/deposit_information/check", current_password: "Example-password1!"
     assert_equal 422, last_response.status
     assert_equal 0, @owner.reload.sensitive_action_failures
   ensure
@@ -98,7 +98,7 @@ class DepositInformationTest < Minitest::Test
 
   def login(user)
     clear_cookies
-    post "https://example.org/users/sign_in", user: { email: user.email, password: "example-password" }
+    post "https://example.org/users/sign_in", user: { email: user.email, password: "Example-password1!" }
     assert_equal 303, last_response.status
   end
 end

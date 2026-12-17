@@ -185,7 +185,7 @@ class ResearchChatTest < ActionDispatch::IntegrationTest
   private
 
   def owner
-    User.create!(email: "original-chat-#{SecureRandom.uuid}@example.test", password: "original-fixture-password").tap { |user| @owners << user }
+    User.create!(email: "original-chat-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!").tap { |user| @owners << user }
   end
 
   def submit(user)

@@ -5,7 +5,7 @@ class ResearchEarningsWorkflowTest < ActiveSupport::TestCase
   Agent = Research::Agent
 
   setup do
-    @user = User.create!(email: "original-workflow-#{SecureRandom.uuid}@example.test", password: "original-fixture-password")
+    @user = User.create!(email: "original-workflow-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!")
     @scope = { "listing_identity" => "SYNTH:ALPHA", "fiscal_year" => 2026, "fiscal_quarter" => 3 }
     @source = @scope.merge("source_id" => "original:transcript", "tool" => "GetEarningsCallTranscript",
       "content" => "Fictional CEO: revenue was 120 demonstration units. We expect 130 demonstration units.",

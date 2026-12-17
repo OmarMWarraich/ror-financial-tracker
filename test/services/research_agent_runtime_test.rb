@@ -315,7 +315,7 @@ class ResearchAgentRuntimeTest < ActiveSupport::TestCase
   end
 
   def owner
-    User.create!(email: "agent-#{SecureRandom.uuid}@example.test", password: "original-test-password").tap { |user| @users << user }
+    User.create!(email: "agent-#{SecureRandom.uuid}@example.test", password: "Original-test-password1!").tap { |user| @users << user }
   end
 
   def new_run(provider:)

@@ -4,7 +4,7 @@ class ResearchDisposalTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @owner = User.create!(email: "original-disposal-#{SecureRandom.uuid}@example.test", password: "original-fixture-password")
+    @owner = User.create!(email: "original-disposal-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!")
     @space = @owner.research_embedding_spaces.create!(provider: "synthetic", model: "fixture-1536", model_version: "sha256-v1",
       preprocessing_version: Research::Chunker::PREPROCESSING, chunker_version: Research::Chunker::VERSION)
     @ingestion = ingest

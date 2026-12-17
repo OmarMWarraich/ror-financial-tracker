@@ -441,7 +441,7 @@ class ResearchRetrieverTest < ActiveSupport::TestCase
   end
 
   def new_owner
-    User.create!(email: "original-m3-#{SecureRandom.hex(10)}@example.test", password: "original-test-password").tap { |owner| @owners << owner }
+    User.create!(email: "original-m3-#{SecureRandom.hex(10)}@example.test", password: "Original-test-password1!").tap { |owner| @owners << owner }
   end
 
   def new_space(owner, provider: "synthetic")

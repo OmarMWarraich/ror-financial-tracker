@@ -1,6 +1,33 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
+  test "password requires at least one number" do
+    user = User.new(email: "number-required@example.test", password: "Password!", password_confirmation: "Password!")
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "must include at least one number"
+  end
+
+  test "password requires at least one special character" do
+    user = User.new(email: "special-required@example.test", password: "Password123", password_confirmation: "Password123")
+
+    assert_not user.valid?
+    assert_includes user.errors[:password], "must include at least one special character"
+  end
+
+  test "password accepts a number and special character" do
+    user = User.new(email: "complex-password@example.test", password: "Password123!", password_confirmation: "Password123!")
+
+    assert_predicate user, :valid?
+  end
+
+  test "editing an existing user does not require a password change" do
+    user = users(:one)
+    user.first_name = "Updated"
+
+    assert_predicate user, :valid?
+  end
+
   test "tracking is scoped to the user's normalized ticker" do
     assert users(:one).stock_already_tracked?(" aapl ")
     assert_not users(:two).stock_already_tracked?("AAPL")

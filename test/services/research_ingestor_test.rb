@@ -261,7 +261,7 @@ class ResearchIngestorTest < ActiveSupport::TestCase
   private
 
   def create_owner
-    User.create!(email: "original-ingestion-#{SecureRandom.hex(8)}@example.test", password: "original-test-password").tap {
+    User.create!(email: "original-ingestion-#{SecureRandom.hex(8)}@example.test", password: "Original-test-password1!").tap {
       |user| @owners << user
     }
   end
