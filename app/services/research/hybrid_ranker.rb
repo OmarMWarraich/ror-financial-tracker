@@ -18,7 +18,7 @@ module Research
         previous = connection.select_value("SHOW statement_timeout")
         connection.execute("SET LOCAL statement_timeout = '5s'")
         keyword = @keyword ? connection.select_values(<<~SQL).map(&:to_i) : []
-          WITH eligible AS MATERIALIZED (#{eligible})
+          WITH eligible AS NOT MATERIALIZED (#{eligible})
           SELECT id FROM eligible
           WHERE search_vector @@ websearch_to_tsquery('english', #{query})
           ORDER BY ts_rank_cd(search_vector, websearch_to_tsquery('english', #{query}), 32) DESC, id
