@@ -13,6 +13,7 @@ class ResearchChatsController < ApplicationController
 
   def snapshot
     load_messages
+    return head :no_content if @snapshot_version && request.headers["X-Chat-Version"] == @snapshot_version
     render partial: "state"
   end
 
@@ -82,5 +83,10 @@ class ResearchChatsController < ApplicationController
       Rails.logger.warn("Research chat message #{message.id} unavailable code=#{error.code}")
       { record: message, error: error.code, sources: [] }
     end
+    return unless @runs.all?(&:finished_at)
+
+    versions = @runs.flat_map { |run| [run, *run.model_attempts, *run.tool_attempts] }.map(&:cache_key_with_version)
+    messages = @messages.map { |item| [item[:record].cache_key_with_version, item[:record].state, item[:error]] }
+    @snapshot_version = Digest::SHA256.hexdigest([versions, messages].to_json)
   end
 end

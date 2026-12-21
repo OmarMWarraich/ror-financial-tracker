@@ -1546,7 +1546,10 @@ Worker refresh invalidations are batched (0.3 seconds; terminal events immediate
 and contain no question/answer/evidence text. Redis remote-disconnect failure
 cannot prevent ordinary logout: the persisted lease is revoked first, and
 periodic access checks still close it. The client debounces authorized
-Turbo snapshots and polls every five seconds for missed events. Disconnection
+Turbo snapshots and checks every five seconds for missed events. Connected chats
+with only finished runs send a version header. After access and evidence checks,
+unchanged versions return 204 without rendering or replacing the frame. Active
+runs and disconnected clients still poll for full snapshots. Disconnection
 clears displayed messages; denied access stops polling and prevents a late
 snapshot from restoring protected text. Redis delivery failure is logged;
 canonical publication survives. Page responses are `no-store` and opt out of

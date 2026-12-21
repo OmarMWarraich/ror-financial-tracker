@@ -30,7 +30,7 @@ class ResearchChatConnectionTest < ActionCable::Connection::TestCase
     @lease.update!(expires_at: Time.current - 1.second)
     assert_reject_connection { connect "/cable", session: { research_chat_token: @token }, env: { "warden" => @warden } }
     @lease.update!(expires_at: Time.current + 1.day)
-    @user.update!(password: "Original-updated-fixture-password1!")
+    @user.update!(password: "Original-new-fixture1!")
     assert_reject_connection { connect "/cable", session: { research_chat_token: @token }, env: { "warden" => @warden } }
     ENV["RESEARCH_CHAT_ENABLED"] = "0"
     assert_reject_connection { connect "/cable", session: { research_chat_token: @token }, env: { "warden" => @warden } }

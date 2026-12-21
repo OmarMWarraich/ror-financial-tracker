@@ -6,14 +6,23 @@ export default class extends Controller {
   static values = { conversation: Number, snapshot: String }
 
   connect() {
+    this.connected = false
+    this.loading = false
+    this.pending = null
     this.accessDenied = false
     this.paused = false
     this.disposing = false
     this.consumer = createConsumer()
     this.subscription = this.consumer.subscriptions.create(
-      { channel: "ResearchChatChannel", conversation_id: this.conversationValue },
       {
-        connected: () => { this.connected = true; this.refresh() },
+        channel: "ResearchChatChannel",
+        conversation_id: this.conversationValue
+      },
+      {
+        connected: () => {
+          this.connected = true
+          this.refresh()
+        },
         disconnected: ({ willAttemptReconnect }) => {
           this.connected = false
           if (this.accessDenied || this.disposing) return
@@ -21,14 +30,17 @@ export default class extends Controller {
           else this.clear("Disconnected. Reloading saved state without resubmitting.")
         },
         rejected: () => this.denyAccess("Research subscription rejected. Reload or sign in again."),
-        received: (data) => { if (data.version === 1 && data.refresh) this.scheduleRefresh() }
+        received: (data) => {
+          if (data.version === 1 && data.refresh) this.scheduleRefresh()
+        }
       }
     )
-    this.poll = setInterval(() => this.refresh(), 5000)
+    this.poll = setInterval(() => this.checkSnapshot(), 5000)
   }
 
   disconnect() {
     this.disposing = true
+    this.check?.abort()
     clearInterval(this.poll)
     clearTimeout(this.pending)
     this.subscription?.unsubscribe()
@@ -36,11 +48,40 @@ export default class extends Controller {
   }
 
   scheduleRefresh() {
-    if (!this.pending) this.pending = setTimeout(() => { this.pending = null; this.refresh() }, 300)
+    if (!this.pending)
+      this.pending = setTimeout(() => {
+        this.pending = null
+        this.refresh()
+      }, 300)
+  }
+
+  async checkSnapshot() {
+    if (this.accessDenied || this.disposing || this.paused || document.hidden || this.loading || !this.hasFrameTarget) return
+    const version = this.connected && this.frameTarget.querySelector("[data-chat-version]")?.dataset.chatVersion
+    if (!version) return this.refresh()
+    if (this.check) return
+    const check = (this.check = new AbortController())
+    try {
+      const response = await fetch(this.snapshotValue, {
+        headers: { "X-Chat-Version": version },
+        signal: check.signal,
+        cache: "no-store"
+      })
+      if (check.signal.aborted || response.status === 204) return
+      if (response.redirected || [401, 403, 404].includes(response.status)) {
+        this.denyAccess("Session or chat access expired. Reload the page or sign in again.")
+      } else if (response.ok) this.refresh()
+      else this.failed()
+    } catch {
+      if (!check.signal.aborted) this.failed()
+    } finally {
+      if (this.check === check) this.check = null
+    }
   }
 
   refresh() {
-    if (this.accessDenied || document.hidden || this.loading || !this.hasFrameTarget) return
+    this.check?.abort()
+    if (this.accessDenied || this.disposing || document.hidden || this.loading || !this.hasFrameTarget) return
     this.loading = true
     const focused = document.activeElement
     this.focusId = this.frameTarget.contains(focused) ? focused.id : null
@@ -80,6 +121,7 @@ export default class extends Controller {
   }
 
   clear(message) {
+    this.check?.abort()
     this.loading = false
     this.frameTarget.replaceChildren()
     this.statusTarget.textContent = message

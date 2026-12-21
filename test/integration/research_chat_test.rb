@@ -62,6 +62,15 @@ class ResearchChatTest < ActionDispatch::IntegrationTest
       assert_select "[data-run-state=completed]"
       assert_select "a[href^='https://example.invalid']", count: 0
       assert_select "details summary", text: "Sources and temporal uncertainty"
+      version = css_select("[data-chat-version]").first["data-chat-version"]
+      assert_predicate version, :present?
+      get snapshot_research_chat_path(run.conversation_id), headers: { "X-Chat-Version" => version }
+      assert_response :no_content
+      assert_empty response.body
+      run.messages.first.update_columns(state: "redacted", content: nil, source_ids: [], sources: [])
+      get snapshot_research_chat_path(run.conversation_id), headers: { "X-Chat-Version" => version }
+      assert_response :ok
+      assert_includes response.body, "chat_retention_expired"
     end
   end
 
@@ -185,7 +194,7 @@ class ResearchChatTest < ActionDispatch::IntegrationTest
   private
 
   def owner
-    User.create!(email: "original-chat-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!").tap { |user| @owners << user }
+    User.create!(email: "original-chat-#{SecureRandom.uuid}@example.test", password: "Original-fixture1!").tap { |user| @owners << user }
   end
 
   def submit(user)

@@ -1,6 +1,6 @@
 <%= turbo_frame_tag "research-chat-state", data: { research_chat_target: "frame",
   action: "turbo:frame-load->research-chat#loaded turbo:frame-missing->research-chat#missing turbo:fetch-request-error->research-chat#failed" } do %>
-  <div role="log" aria-label="Saved research messages" aria-live="off">
+  <div role="log" aria-label="Saved research messages" aria-live="off" data-chat-version="<%= @snapshot_version %>">
     <% @messages.each do |item| %>
       <% message = item.fetch(:record) %>
       <article class="card mb-3 research-message" data-message-id="<%= message.id %>">
