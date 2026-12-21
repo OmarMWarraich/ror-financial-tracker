@@ -36,6 +36,31 @@ class MarketDashboardCacheTest < ActiveSupport::TestCase
     end
   end
 
+  test "direct and assembled hits finish while an unrelated provider miss is blocked" do
+    started = Queue.new
+    release = Queue.new
+    MarketDashboardCache.fetch("first", :profiles, [%w[ALPHA ZULU]], {}) { { "ALPHA" => {}, "ZULU" => {} } }
+    cold = Thread.new do
+      MarketDashboardCache.fetch("first", :history, ["OTHER"], {}) do
+        started << true
+        release.pop
+        { points: [] }
+      end
+    end
+    assert started.pop(timeout: 2)
+    warm = Thread.new do
+      [%w[ALPHA], %w[ZULU ALPHA]].map do |symbols|
+        MarketDashboardCache.fetch("first", :profiles, [symbols], {}) { flunk "unexpected dispatch" }[:hit]
+      end
+    end
+    assert warm.join(2), "cache hits waited on provider work"
+    assert_equal [true, true], warm.value
+  ensure
+    release << true
+    cold&.value
+    warm&.value
+  end
+
   test "concurrent cold cache requests populate a single entry" do
     calls = 0
     results = 4.times.map do

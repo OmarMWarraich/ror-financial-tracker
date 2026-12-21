@@ -8,21 +8,11 @@ class MarketDashboardCache
     key = cache_key(provider_digest, operation, arguments, keywords)
     ttl = %i[snapshot snapshots].include?(operation) ? QUOTE_TTL : REFERENCE_TTL
     batch = %i[profiles snapshots].include?(operation)
+    entry = lookup(key, provider_digest, operation, arguments, keywords, batch)
+    return entry.merge(hit: true) if entry
     LOCK.synchronize do
-      entry = STORE.read(key)
+      entry = lookup(key, provider_digest, operation, arguments, keywords, batch)
       return entry.merge(hit: true) if entry
-      if batch
-        parts = arguments.first.map { |ticker| STORE.read(cache_key(provider_digest, operation, [[ticker]], keywords)) }
-        if parts.all? && parts.any?
-          entry = { data: parts.reduce({}) { |data, part| data.merge(part[:data]) },
-            fetched_at: parts.map { |part| part[:fetched_at] }.max,
-            expires_at: parts.map { |part| part[:expires_at] }.min }
-          if entry[:expires_at] > Time.current
-            STORE.write(key, entry, expires_in: entry[:expires_at] - Time.current)
-            return entry.merge(hit: true)
-          end
-        end
-      end
       data = yield
       entry = { data: data, fetched_at: Time.current.utc, expires_at: Time.current.utc + ttl }
       cacheable = data.present?
@@ -42,6 +32,21 @@ class MarketDashboardCache
       entry.merge(hit: false)
     end
   end
+
+  def self.lookup(key, provider_digest, operation, arguments, keywords, batch)
+    entry = STORE.read(key)
+    return entry if entry || !batch || arguments.first.size <= 1
+
+    parts = arguments.first.map { |ticker| STORE.read(cache_key(provider_digest, operation, [[ticker]], keywords)) || return }
+    entry = { data: parts.reduce({}) { |data, part| data.merge(part[:data]) },
+      fetched_at: parts.map { |part| part[:fetched_at] }.max,
+      expires_at: parts.map { |part| part[:expires_at] }.min }
+    remaining = entry[:expires_at] - Time.current
+    return unless remaining.positive?
+    STORE.write(key, entry, expires_in: remaining)
+    entry
+  end
+  private_class_method :lookup
 
   def self.cache_key(provider_digest, operation, arguments, keywords)
     fingerprint = Digest::SHA256.hexdigest(JSON.generate([arguments, keywords]))
