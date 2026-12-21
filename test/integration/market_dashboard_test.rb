@@ -252,6 +252,13 @@ class MarketDashboardIntegrationTest < ActionDispatch::IntegrationTest
       assert_select '[data-market-points][tabindex="0"]', count: 20
       assert_select '[data-market-color] [data-market-chart]:not([hidden])', count: 5
       assert_not_includes response.body, ">Demo dashboard<"
+
+      https! false
+      get dashboard_path, env: { "HTTP_HOST" => "[::1]:3000", "REMOTE_ADDR" => "::1" }
+      assert_equal "[::1]", request.host
+      assert_not request.ssl?
+      assert_response :success
+      assert_select "[data-market-color]", count: 5
     end
   end
 

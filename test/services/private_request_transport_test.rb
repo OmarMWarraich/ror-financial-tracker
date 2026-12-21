@@ -6,6 +6,21 @@ class PrivateRequestTransportTest < ActiveSupport::TestCase
     def local? = loopback
   end
 
+  test "Rails bracketed IPv6 loopback host is allowed only for local HTTP by default" do
+    original = ENV.delete("LOCAL_COMPOSE_HTTP")
+    request = ActionDispatch::Request.new(Rack::MockRequest.env_for("http://[::1]:3000/dashboard",
+      "HTTP_HOST" => "[::1]:3000", "REMOTE_ADDR" => "::1"))
+    assert_includes PrivateRequestTransport::COMPOSE_HOSTS, request.host
+    assert PrivateRequestTransport.allowed?(request)
+    refute PrivateRequestTransport.allowed?(Request.new(request.host, false, false))
+    refute PrivateRequestTransport.allowed?(Request.new("[2001:db8::1]", false, true))
+    Rails.stub(:env, "production".inquiry) do
+      refute PrivateRequestTransport.allowed?(request)
+    end
+  ensure
+    ENV["LOCAL_COMPOSE_HTTP"] = original
+  end
+
   test "HTTPS remains required outside explicitly isolated local development" do
     original = ENV["LOCAL_COMPOSE_HTTP"]
     ENV["LOCAL_COMPOSE_HTTP"] = "1"

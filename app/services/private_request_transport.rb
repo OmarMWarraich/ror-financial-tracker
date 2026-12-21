@@ -1,5 +1,5 @@
 class PrivateRequestTransport
-  LOOPBACK_HOSTS = %w[localhost 127.0.0.1 ::1].freeze
+  LOOPBACK_HOSTS = %w[localhost 127.0.0.1 ::1 [::1]].freeze
   COMPOSE_HOSTS = (LOOPBACK_HOSTS + ["10.0.2.2"]).freeze
 
   def self.allowed?(request)
