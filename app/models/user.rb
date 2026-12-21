@@ -49,26 +49,10 @@ class User < ApplicationRecord
   end
 
   def self.search(param)
-    param.strip!
-    to_send_back = (first_name_matches(param) + last_name_matches(param) + email_matches(param)).uniq
-    return nil unless to_send_back
-    to_send_back
-  end
-
-  def self.first_name_matches(param)
-    matches('first_name', param)
-  end
-
-  def self.last_name_matches(param)
-    matches('last_name', param)
-  end
-
-  def self.email_matches(param)
-    matches('email', param)
-  end
-
-  def self.matches(field_name, param)
-    User.where("#{field_name} like ?", "%#{param}%")
+    pattern = "%#{param.strip}%"
+    priority = sanitize_sql_array(["CASE WHEN first_name LIKE :term THEN 0 WHEN last_name LIKE :term THEN 1 ELSE 2 END", term: pattern])
+    where("first_name LIKE :term OR last_name LIKE :term OR email LIKE :term", term: pattern)
+      .order(Arel.sql(priority), :id).limit(20)
   end
 
   def except_current_user(users)

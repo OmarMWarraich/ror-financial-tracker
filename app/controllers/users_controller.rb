@@ -15,8 +15,8 @@ class UsersController < ApplicationController
 
   def search
     if params[:friend].present?
-      @friends = User.search(params[:friend])
-      @friends = current_user.except_current_user(@friends)
+      @friends = User.search(params[:friend]).where.not(id: current_user.id).load
+      @friend_ids = current_user.friendships.where(friend_id: @friends.map(&:id)).pluck(:friend_id).to_set
       if @friends
         respond_to do |format|
           format.turbo_stream do

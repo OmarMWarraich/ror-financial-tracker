@@ -14,7 +14,7 @@
                 <%= friend.email %></td>
               <td>
                 <%= link_to "Profile", user_path(friend), data: { turbo_frame: "_top" } , class: "btn btn-sm btn-success" %>
-                <% if current_user.not_friends_with?(friend.id) %>
+                <% unless @friend_ids.include?(friend.id) %>
                   <%= link_to 'Follow', friendships_path(friend: friend), data: { turbo_frame: "_top", turbo_method: :post }, class: "btn btn-sm btn-success" %>
 
                 <% else %>

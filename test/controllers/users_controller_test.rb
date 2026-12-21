@@ -36,9 +36,22 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[data-turbo-method='post']", text: "Add to portfolio"
   end
 
+  test "friend search limits unique matches after excluding the viewer" do
+    sign_in users(:one)
+    users(:one).update!(first_name: "LimitMatch")
+    21.times do |index|
+      User.create!(first_name: "LimitMatch", last_name: "LimitMatch", email: "limit#{index}@example.org", password: "SearchFixture1!")
+    end
+    get search_friend_path, params: { friend: "LimitMatch" }, as: :turbo_stream
+    assert_select "tbody tr", count: 20
+    assert_not_includes response.body, users(:one).email
+  end
+
   test "friend search returns matching users but not the current user" do
     sign_in users(:one)
     get search_friend_path, params: { friend: "example.test" }, as: :turbo_stream
+    assert_select "tr", text: /bob@example.test.*You are already friends\./m
+    assert_select "tr", text: /carol@example.test.*Follow/m
     assert_response :success
     assert_includes response.body, users(:two).email
     assert_not_includes response.body, users(:one).email
