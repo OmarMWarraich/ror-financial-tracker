@@ -84,19 +84,24 @@ module Research
         ids = revisions.pluck(:id)
         passages = ResearchPassage.where(user_id: document.user_id, revision_id: ids)
         passage_ids = passages.pluck(:id)
-        runs = []
-        document.user.research_retrievals.where.not(selection: []).find_each(batch_size: BATCH_SIZE) do |request|
-          next unless request.selection.any? { |item| passage_ids.include?(item["passage_id"]) }
-          runs << request.agent_run if request.agent_run
+        run_ids = Set.new
+        selections = passage_ids.map { |id| [{ passage_id: id }].to_json }
+        requests = document.user.research_retrievals.where("selection @> ANY (ARRAY[?]::jsonb[])", selections)
+        requests = requests.none if selections.empty?
+        requests.find_each(batch_size: BATCH_SIZE) do |request|
+          run_ids << request.agent_run_id if request.agent_run_id
           request.embedding_attempts.where(state: "reserved").update_all(state: "released", error_code: "evidence_disposed")
           request.embedding_attempts.where(state: "dispatched").update_all(state: "uncertain", error_code: "evidence_disposed")
           request.update!(selection: [], state: "failed", error_code: "evidence_disposed", generation: request.generation + 1)
         end
-        document.user.research_messages.where(role: "assistant").where.not(state: "redacted").find_each(batch_size: BATCH_SIZE) do |message|
-          runs << message.run if message.sources.any? { |source| ids.include?(source["revision_id"]) ||
-            passage_ids.include?(source["passage_id"]) || (revoke && source["document_id"] == document.id) }
+        sources = selections + ids.map { |id| [{ revision_id: id }].to_json }
+        sources << [{ document_id: document.id }].to_json if revoke
+        if sources.any?
+          assistants = document.user.research_messages.where(role: "assistant").where.not(state: "redacted")
+          run_ids.merge(assistants.where("sources @> ANY (ARRAY[?]::jsonb[])", sources).distinct.pluck(:run_id))
         end
-        messages = runs.uniq(&:id).sum { |run| invalidate_run!(run, code: "evidence_disposed") }
+        messages = document.user.research_agent_runs.where(id: run_ids.to_a).find_each(batch_size: BATCH_SIZE)
+          .sum { |run| invalidate_run!(run, code: "evidence_disposed") }
         if tombstoned || ids.include?(document.current_revision_id)
           document.update!(current_revision_id: nil, ingestion_generation: document.ingestion_generation + 1,
             revoked_at: revoke ? (document.revoked_at || Time.current) : document.revoked_at)

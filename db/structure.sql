@@ -1840,6 +1840,13 @@ CREATE UNIQUE INDEX index_research_messages_on_run_id_and_role ON public.researc
 
 
 --
+-- Name: index_research_messages_on_sources; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_research_messages_on_sources ON public.research_messages USING gin (sources jsonb_path_ops);
+
+
+--
 -- Name: index_research_messages_on_user_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1900,6 +1907,13 @@ CREATE INDEX index_research_retrievals_on_agent_run_id ON public.research_retrie
 --
 
 CREATE UNIQUE INDEX index_research_retrievals_on_id_and_user_id ON public.research_retrievals USING btree (id, user_id);
+
+
+--
+-- Name: index_research_retrievals_on_selection; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_research_retrievals_on_selection ON public.research_retrievals USING gin (selection jsonb_path_ops);
 
 
 --
@@ -2608,6 +2622,7 @@ ALTER TABLE ONLY public.research_messages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261221000000'),
 ('20261107130000'),
 ('20261107120000'),
 ('20261107110000'),

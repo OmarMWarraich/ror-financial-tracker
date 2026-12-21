@@ -106,6 +106,7 @@
     "aliases": [
       "M8",
       "research disposal",
+      "GIN indexes for JSONB retrieval selections and message sources",
       "derived invalidation",
       "restore review",
       "research:dispose",
@@ -114,10 +115,11 @@
     ],
     "summary": "M8 uses existing owner/FK/generation guards, not a replacement database. Independent argument-free maintenance sweep every300s plus queue delay, explicit enqueue failure before heartbeat; research:dispose reports local counts, maximum known deadline lag and unknown deadlines rather than promising instantaneous cleanup. Read-time source checks cover both questions and answers; owned retrieval selections plus bounded message source IDs track dependencies, missing local dependencies fail closed and legacy retrieval links remain supported. Expired/revoked/permission-lost text, vectors/passages/revisions and selections are removed transactionally under owner locks, current FK cleared first, dependent messages both roles redacted and active runs cancelled. Document tombstones/generations/ingestion fingerprints fence late work and deleted-revision re-fetch; existing superseded purge uses same path. Permitted historical/stale-useful evidence is preserved by policy, not age alone. Accepted unknown usage stays uncertain, settled usage/monotone quota receipts are not refunded; only undispatched reservations release. Connection destruction purges private corpus/chat, not independent fixtures; research:purge_owner requires explicit owner ID/confirmation and retains audit/tombstones, not complete account erasure. Malformed policy/infrastructure uncertainty raises rather than silently destroying corpus. Before restore, isolate database and set RESEARCH_RESTORE_PENDING=1 on all web/worker/scheduler processes: pages503, Cable and research dispatch denied. research:restore_review interrupts copied runs/ingestion/query work without paid replay, purges disallowed corpus/copied chat bodies and keeps gate on until operator review of rights/backup/quota/billing; process liveness is not clearance. Private source/model policies require backup_retention_seconds1..604800 no longer than source retention plus backup_controls_verified=true and existing backup rights. Attestations do not establish actual encrypted/PITR/offsite backup acceptance. Protected full-database local rehearsal dumps contain application data, are not pure-fixture backups or automatically erased; their retention needs operator review. Logical SQL/vector/full-text removal is locally verified; physical vacuum/WAL/snapshot/provider erasure remains unverified, already-transmitted data cannot be recalled. Paid/private gates remain off and live/native/production acceptance remains separate.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-21",
     "sources": [
       "README.md#m8-expiry-dependency-invalidation-and-restore-quarantine",
       "app/services/research/disposal.rb",
+      "db/migrate/20261221000000_index_research_disposal_dependencies.rb",
       "app/services/research/restore_gate.rb",
       "app/jobs/research_disposal_job.rb",
       "app/services/evidence_maintenance_scheduler.rb",

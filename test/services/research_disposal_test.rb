@@ -4,7 +4,7 @@ class ResearchDisposalTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   setup do
-    @owner = User.create!(email: "original-disposal-#{SecureRandom.uuid}@example.test", password: "Original-fixture-password1!")
+    @owner = User.create!(email: "original-disposal-#{SecureRandom.uuid}@example.test", password: "Original-fixture1!")
     @space = @owner.research_embedding_spaces.create!(provider: "synthetic", model: "fixture-1536", model_version: "sha256-v1",
       preprocessing_version: Research::Chunker::PREPROCESSING, chunker_version: Research::Chunker::VERSION)
     @ingestion = ingest
@@ -44,6 +44,24 @@ class ResearchDisposalTest < ActiveSupport::TestCase
     assert_raises(Research::Error) { evidence.context_json }
     assert ResearchDocument.exists?(@document.id)
     assert_equal 0, Research::Disposal.sweep!(user: @owner)[:revisions]
+  end
+
+  test "partial disposal follows detached sources without invalidating the current revision" do
+    old = retrieve
+    detached = derived_run(old, attach: false)
+    ingest(version: "v2")
+    current = retrieve
+    kept = derived_run(current)
+    selection = current.request.selection
+    assert_not_empty selection
+
+    counts = Research::Disposal.purge_document!(@document, revision_ids: [@revision.id], revoke: false)
+    assert_equal 2, counts[:messages]
+    assert_equal "failed", old.request.reload.state
+    assert detached.messages.reload.all? { |message| message.state == "redacted" }
+    assert_equal selection, current.request.reload.selection
+    assert_equal "ready", current.request.state
+    assert_equal %w[submitted complete], kept.messages.order(:id).pluck(:state)
   end
 
   test "permitted superseded history and stale-but-useful evidence survive until deletion deadline" do
