@@ -156,7 +156,7 @@ sequenceDiagram
 
 > **Quote timing:** A paid Equibles plan and verified rights are required. Provider plan claims do not establish the current user's entitlement or the age of a particular observation. Private evidence retains its actual timing/delay fields and refreshes only explicitly; shared watchlists are not a quote feed.
 
-> **Data licensing:** API access is not permission to redistribute prices. Equibles excludes live/intraday quotes and historical daily prices from standard Pro distribution rights. Obtain prior written permission or an Enterprise agreement before displaying those data to end users, including through this watchlist. See the [commercial-use requirements](#commercial-use-and-data-timing) below.
+> **Data licensing:** API access alone does not authorize display to others. Active Pro conditionally covers attributed prices at least 15 minutes old, including historical daily prices. Free/Plus require prior written consent for end-user price display. See the [C03 review](#c01-c03-verification-review-2026-11-07) before enabling any hosted feed.
 
 ## Historical US Equities Advisory Product (Superseded)
 
@@ -209,7 +209,7 @@ Notifications are near-real-time, best-effort alerts, not guaranteed delivery or
 Provider information was reviewed on **November 3, 2026**; verify current contracts and documentation before implementation or launch.
 
 - [Equibles pricing](https://equibles.com/pricing) and [price documentation](https://equibles.com/docs/api/endpoints/prices) distinguish Plus's 15-minute delayed US quotes from Pro's real-time US quotes. Intraday snapshots are not a guaranteed streaming feed or historical intraday candle service. Match strategy frequency to measured freshness, request quotas, historical depth, and a contracted delivery mechanism; do not describe delayed or end-of-day inputs as real-time merely because the alert is sent immediately.
-- [Equibles Terms, Section 6](https://equibles.com/legal/terms#pro-distribution-rights), exclude live/intraday prices, historical daily prices, options data, and FINRA data from standard Pro end-user distribution rights. Obtain written consent or an Enterprise agreement for restricted data. Explicitly scope derived recommendations, automated/non-display processing, push notifications, historical storage/backtesting, and first-party Rails API delivery to web/mobile clients. Do not assume a derived signal bypasses source restrictions.
+- For the updated [Equibles distribution terms](https://equibles.com/legal/terms#pro-distribution-rights), see the [C03 review](#c01-c03-verification-review-2026-11-07). Explicitly scope derived recommendations, automated/non-display processing, push notifications, historical storage/backtesting, and first-party Rails API delivery to web/mobile clients. Do not assume a derived signal bypasses source restrictions.
 - Attribute permitted Equibles data close to its presentation, for example "Data by Equibles" with the required followable link. Do not expose a downstream data API, bulk feed, or export without separate rights. End-user market-data entitlements apply independently to any data obtained from Alpaca.
 - Validate corporate-action adjustments, point-in-time inputs, missing history, delistings, strategy risk limits, and realistic costs/slippage before relying on backtests. Agree broker and data-provider outage behavior, monitoring, and a trading kill switch before live use.
 - Complete securities counsel review, the required advisory arrangement, Alpaca production approval, data licensing, paper-trading validation, privacy/security review, and operational readiness before distributing live personalized advice or enabling real-money orders. No such approval or agreement is represented by this roadmap.
@@ -886,7 +886,7 @@ invented figures, OpenAI calls, trading or screener-price substitution is used.
 
 Quotes are checked every900,000ms (15 minutes) **while visible**, using a cached batch
 for all ten listings plus an independently selected stock when necessary
-(up to eleven symbols, within the provider's 25-symbol batch limit).
+(up to eleven symbols, within the [first 25-symbol billing band](https://equibles.com/docs/rate-limits#batch-requests)).
 Hiding the page pauses the timer; a due refresh runs on
 return. Requests never overlap within the widget. Provider/auth/quota/network
 errors pause automatic work and explicitly mark previous figures as not current.
@@ -936,9 +936,11 @@ fetch timestamp, rather than claiming a cache hit is a new provider reading.
 Fresh entries remain usable after the daily allowance is exhausted; cold or
 expired entries still obey that allowance. There is no stale-on-error fallback.
 This is local transient reuse, not confirmation of durable caching, licensed
-redistribution or production/hosted/mobile rights. Equibles' current
-[distribution terms](https://equibles.com/legal/terms) explicitly exclude quote
-and historical-price redistribution absent written consent/Enterprise rights.
+redistribution or production/hosted/mobile rights. A 15-minute cache limits reuse,
+not the minimum age of a quote on first display. The local client does not request
+[delayed US quotes](https://equibles.com/docs/api/endpoints/prices#live-quote)
+with `delayed=true`. Before hosting, enforce the approved delay, verify attribution
+and confirm that the browser's JSON quote refresh qualifies as in-product display.
 
 When the flag is disabled, Dashboard is still a public200 page with an
 operator notice; paid refresh is denied. The reviewed OpenAPI has no verified
@@ -1062,15 +1064,19 @@ Sources: [price contracts](https://equibles.com/docs/api/endpoints/prices),
 [error/counting rules](https://equibles.com/docs/api/errors).
 
 **C03: terms reviewed; required account-specific permissions remain blocked.**
-The current [terms, sections 5-6](https://equibles.com/legal/terms) grant active
-Pro subscriptions conditional end-user distribution of eligible data with
-visible Equibles attribution, but expressly exclude live/intraday quotes,
-historical daily prices, options data and FINRA data from that general grant.
-Those restricted datasets need prior written consent or an Enterprise agreement
-for redistribution or presentation to end users. Even the general Pro grant
-does not permit a downstream API, feed, database or bulk dataset service.
-API access, a plan label, or the successful probes above do not establish these
-permissions.
+Reviewed 2026-12-21 against the [December 20 terms, sections 5-6](https://equibles.com/legal/terms#pro-distribution-rights)
+and [licensing guide](https://equibles.com/docs/licensing). Automated reads,
+private storage and AI analysis for the subscriber alone are personal use within
+plan access. Showing results to other people, even behind sign-in, is distribution.
+Free/Plus do not generally include it; request written consent for prices and
+figures derived from them. Active Pro permits in-product display of eligible data,
+including prices and quotes at least 15 minutes old, historical daily prices and
+figures calculated from them. Provide nearby, visible, followable [Data by Equibles](https://equibles.com/)
+credit where links work and name Equibles in each AI answer carrying the data.
+Prices and quotes less than 15 minutes old, options and FINRA data require prior
+written consent or a written Enterprise agreement for end-user display.
+Pro does not authorize downstream APIs, feeds, databases or bulk access.
+These published terms do not verify this account or the scope of prior consent.
 
 Before enabling retained private evidence, obtain provider confirmation covering
 the exact subscription, datasets, personal automated/non-display reads, private
@@ -1794,7 +1800,7 @@ applicable service agreement must be checked before approved content is sent.
 | Embeddings of source text and queries | Embeddings are derived source artifacts; vector storage and sending text to an embedding service are distinct permissions. Neither is implied by quote-only entitlements. | Approval for derivatives, OpenAI processing, storage/expiry and versioned re-embedding. |
 | Inference egress | Source excerpts, ticker/period and minimized research questions only are proposed; **real-source egress remains disabled pending recorded permission scope**. No API keys, passwords, broker credentials, account IDs, holdings, trade history or unrelated user records in prompts/traces. | Source processing permission plus owner-approved OpenAI account, spend, retention/region and request settings. Synthetic paid tests also need explicit account/spend authorization. |
 | Derived answers/private display | Public terms describe supported AI clients but do not settle this app's exact Free/Plus derived-output retention/use case. Attribute Equibles beside citations; no promised returns. | Clarify private-owner use versus showing data/answers to reviewers or other users; record dataset exceptions and retention. |
-| Public/multi-user redistribution | Section 6's general active-Pro distribution grant is not a Free/Plus grant and excludes quotes, daily prices, options and FINRA datasets. It does not permit downstream bulk/API feeds. | Dataset-specific permission or applicable written agreement; otherwise keep this surface off. |
+| Public/multi-user redistribution | The [C03 review](#c01-c03-verification-review-2026-11-07) distinguishes attributed in-product display under active Pro from private use, restricted data and downstream access. | Verify the account, datasets, delay, attribution and delivery method. Obtain written consent where required; otherwise keep this surface off. |
 | Backups, logs and revocation | No agreed real-source backup window or restore erasure procedure; local deletion cannot remove provider logs/backups. | Approved deadlines for raw text, vectors, derived answers/caches/logs/backups and post-restore deletion replay; M8 verification. |
 
 Approval details still to record (no support request sent by this app):
