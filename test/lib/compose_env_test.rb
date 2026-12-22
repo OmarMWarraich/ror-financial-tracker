@@ -21,7 +21,9 @@ class ComposeEnvTest < Minitest::Test
     output, error, status = generate
     assert status.success?, error
     assert_equal 0o600, File.stat(@path).mode & 0o777
-    values = File.readlines(@path, chomp: true).grep(/\A(?:POSTGRES_PASSWORD|SECRET_KEY_BASE|ACTIVE_RECORD_ENCRYPTION_\w+)=/).
+    lines = File.readlines(@path, chomp: true)
+    assert_includes lines, "MARKET_DASHBOARD_ENABLED=0"
+    values = lines.grep(/\A(?:POSTGRES_PASSWORD|SECRET_KEY_BASE|ACTIVE_RECORD_ENCRYPTION_\w+)=/).
       map { |line| line.split("=", 2).last }
     assert_equal 5, values.length
     assert_equal 5, values.uniq.length

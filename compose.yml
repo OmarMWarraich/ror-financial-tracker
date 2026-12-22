@@ -37,7 +37,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rails -d financial_tracker_development"]
+      test:
+        ["CMD-SHELL", "pg_isready -U rails -d financial_tracker_development"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -45,7 +46,16 @@ services:
 
   redis:
     image: redis:7-alpine@sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f
-    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
     volumes:
       - redis_data:/data
     healthcheck:
@@ -141,13 +151,23 @@ services:
   test:
     <<: *app
     profiles: ["test"]
+    volumes:
+      - type: bind
+        source: ./.env.example
+        target: /rails/.env.example
+        read_only: true
     environment:
       <<: *app-environment
       RAILS_ENV: test
       DATABASE_URL: postgresql://rails:${POSTGRES_PASSWORD:?Local database password is required}@postgres:5432/financial_tracker_test
       REDIS_URL: redis://redis:6379/1
       PARALLEL_WORKERS: "2"
-    command: ["bash", "-ec", "bundle exec ruby bin/rails db:prepare && bundle exec ruby bin/rails test --seed 12345"]
+    command:
+      [
+        "bash",
+        "-ec",
+        "bundle exec ruby bin/rails db:prepare && bundle exec ruby bin/rails test --seed 12345",
+      ]
     depends_on:
       postgres:
         condition: service_healthy

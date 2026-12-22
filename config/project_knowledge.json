@@ -25,9 +25,10 @@
     ],
     "summary": "User confirmed Rails/Hotwire only on2026-11-08. React/React DOM/esbuild, their bundle and build task are removed; no React/JS bundler is needed. Five colorful server-rendered ERB SVG charts use Stimulus for independent5D/1M/6M/1Y ranges, pointer/keyboard cursors and metadata preferences. /dashboard is the root landing page for authenticated users and guests; sign-in defaults there while explicit stored destinations win. Display, search and HTML/JSON refresh/selection are unauthenticated; guests have no owner preference attributes or requests. Preference endpoints stay authenticated. /market_dashboard aliases it; old /portfolio_demo redirects there; public fictional scenarios remain /portfolio_examples. Source-disabled Dashboard is public200; refresh/search denied. User subsequently requires no market-cap and caching to avoid needless API calls. Market-cap fields, ranking request and labels are removed. Explicit unranked watchlist AAPL/MSFT/NVDA/AMZN/GOOG/GOOGL/META/TSLA/BRK-B/JPM supplies the overview with exact-ticker profiles, batch quotes, first-five histories and selected EPS. Cold default overview8 calls,9 for an uncached selection beyond first five; cold arbitrary detail4, cold overview with outside selection11. Shared bounded32 MiB web-process ActiveSupport MemoryStore caches normalized data: quotes15min; profiles/listing pages/daily history/EPS24h. Namespace includes environment, irreversible key digest, operation and arguments. Batch profile/quote data populates per-symbol entries and reconstructs alternative batches with earliest existing expiry, avoiding paid calls for already-loaded selections. Cold-entry mutex suppresses duplicate concurrent dispatch, without holding DB locks over network. Failed/missing/partial profile or quote responses are not cached as successes; expiry never serves stale-on-error. Cache hits preserve original fetch and source times, expose actual request/cache-hit counts and spend no quota; warm overview0 calls verified even at120 daily usage. Repeated selections/searches,15min quote and24h reference expiry, key isolation and concurrent cold deduplication are verified. TTL bounds logical reuse, not exact physical-memory erasure. Cache is per web process and lost on restart/rebuild, with no market-data Redis AOF/localStorage/SQL/embedding/session/disk backup; separate processes do not share it. Disablement, production denial and credential validation gate cache access; key changes cannot reuse old-key data. This user-requested local transient reuse is not verified durable cache/redistribution/hosted/mobile permission. Active Pro conditionally covers attributed historical daily prices and quotes at least 15 minutes old. Cache TTL does not enforce source age: current quote requests omit delayed=true. Review delay enforcement, attribution and the JSON quote refresh against the downstream API restriction before hosting; named account/billing/expiry remain open. Public /dashboard/listings plus stock-picker combobox supports focus browse,500ms debounced symbol/company search,50 raw rows/page, load-more, arrow/Enter/Escape, abort/stale guards and explicit failures. /v1/listings empty query uses market=US; text query cannot combine with market, so pages filter US/USD stocks and exclude ETPs while advancing raw offset/count/hasMore. Optional companyName stays absent if unavailable. No bulk/full-universe durable catalogue; existing US/USD scope is preserved, not worldwide currencies. Non-JavaScript links select through /dashboard?selected=SYMBOL. Stock selection loads the same daily chart/EPS panel outside the watchlist. Prior live guest browser verified31 then66 paged stocks, COST company search outside default leaders and4 chart ranges/4 EPS rows; not physical/native acceptance. GET/PUT dashboard/preferences validates version1/selected ticker/max10 ranges, authenticates owner, requires CSRF and filters bodies from logs. Redis environment/owner keys survive rebuilds; browser HMAC scope is opaque; TTL86400s and logical24h browser envelope expiry/deletion on read do not guarantee idle-browser erasure. Local ranges restore first, otherwise Redis; selected metadata drives the next cache-backed request. Board replacement reapplies ranges without another preference read; early edits survive late restore; timed/aborted requests and generation guards prevent stale reconnect publication. Last-writer-wins UI metadata, explicit storage/Redis errors; no market data/private-account payloads/credentials in those durable/browser stores. Redis7 AOF everysec/volume is crash persistence, not independent/offsite backup or zero loss. Visible900000ms quote checks reuse one batch for watchlist plus outside selection, max11 within the first 25-symbol billing band; hidden/disconnected pages pause, failures explicit and identical source timestamps not called new data. Manual refresh respects TTL rather than bypassing cache; selected stock survives overview reload. Ranges0 calls; daily max300 bars/366 days, at most4 discrete diluted EPS quarters with date-only source/period/filed dates, units and split basis; no invented intraday, forecast or point-in-time/backtest claims. No reviewed renewal push endpoint, so exact synchronization is not promised. Shared atomic120/key/UTC-day allowance is unchanged pragmatic policy, not named subscription/budget verification; only cold/expired calls reserve, accepted/ambiguous usage persists, no retry/refund,20s admission. MARKET_DASHBOARD_ENABLED defaults0 and cannot enable production; protected runtime-only key never browser/build/jobs. UI/client/service/integration tests cover chart independence, bounded metadata persistence, reconnect races, escaped/malformed listings, arbitrary selection and caching invariants. No AI/trading/commercial readiness or durable licensed retention approval follows.",
     "status": "implemented",
-    "updated_on": "2026-12-21",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#c01-real-data-stocks-and-earnings-dashboard",
+      "docs/features.md#c01-real-data-stocks-and-earnings-dashboard",
+      ".env.example",
       "app/services/market_dashboard.rb",
       "app/services/market_dashboard_cache.rb",
       "app/services/equibles_client.rb",
@@ -82,9 +83,9 @@
     ],
     "summary": "M9 offline evaluator runs only in test environment outside transactions, using original-earnings-acceptance-v1:24 documents/four fictional companies/three fiscal periods/two transcript-brief types,120 passages,two owners and40 fixed questions split20 supported/10 missing-scope/10 temporal-adversarial. Test-only policy factory permits original corpus scope; production SYNTH:ALPHA FY2026/Q3 fixture gate is unchanged. Golden IDs independently check owner/period/type/availability, not the retrieval filter itself. Stable corpus fingerprint45a287e768c35d8a02fbb7cc53337e67a7309ba6d0dc03b76a027f8c8ab3b652 includes scope/ownership/type/availability/expiry/content. On2026-11-07 keyword and hybrid recall@5=.90, vector=.0 with deliberately non-semantic SHA256 fixture embeddings; p95 keyword53.908ms/vector41.805ms/hybrid48.676ms. All negative false-evidence and eligibility leaks0; keyword/hybrid18 extractive quotations validated and18 unsupported-number probes rejected each; vector has no claims, not perfect support. Hybrid gain0 fails five-point adoption threshold; keyword/exact remain defaults, no persistent ANN index. Actual filtered HNSW ef_search40 without iterative scan recovered .44 of exact candidates; strict_order iterative scanning recovered1.0 without leaks. Candidate-only/no relevance cutoff, actual index plans verified and temporary index removed; not production ANN approval. Twenty persisted fixture earnings workflows measured cold314.577ms/warm and overall p95188.923ms against2s offline limit, zero provider calls/cost; not remote/queue-inclusive latency or human-reviewed financial entailment. Actual Compose web/research-worker fixture completed with3 model steps/2 tools/2 saved messages/cost0 and lowering1500 output/3 tools/60s controls. Cable/canonical Turbo recovery used simulated foreground visibility in embedded browser, preserving unsent draft and one run; not physical-screen/native proof. Full Rails regressions/eager load, development/production builds,20 native route cases/four Swift URL tests and isolated complete-fingerprint restore/SQL rollback verified locally. Authenticated feature disablement404 preserves records/volume; paid/private defaults remain off. M9-08 precise rights/account/model/budgets/live20-run latency and human review, M6-06 physical iOS/Android acceptance, operational encrypted/PITR/offsite backup retention, provider erasure and production-load acceptance remain open. No live ingestion, paid enablement, trading or production-readiness claim follows.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#m9-offline-acceptance-and-gated-rollout",
+      "docs/research.md#m9-offline-acceptance-and-gated-rollout",
       "lib/research/acceptance.rb",
       "lib/tasks/research.rake",
       "app/services/research/hybrid_ranker.rb",
@@ -115,9 +116,9 @@
     ],
     "summary": "M8 uses existing owner/FK/generation guards, not a replacement database. Independent argument-free maintenance sweep every300s plus queue delay, explicit enqueue failure before heartbeat; research:dispose reports local counts, maximum known deadline lag and unknown deadlines rather than promising instantaneous cleanup. Read-time source checks cover both questions and answers; owned retrieval selections plus bounded message source IDs track dependencies, missing local dependencies fail closed and legacy retrieval links remain supported. Expired/revoked/permission-lost text, vectors/passages/revisions and selections are removed transactionally under owner locks, current FK cleared first, dependent messages both roles redacted and active runs cancelled. Document tombstones/generations/ingestion fingerprints fence late work and deleted-revision re-fetch; existing superseded purge uses same path. Permitted historical/stale-useful evidence is preserved by policy, not age alone. Accepted unknown usage stays uncertain, settled usage/monotone quota receipts are not refunded; only undispatched reservations release. Connection destruction purges private corpus/chat, not independent fixtures; research:purge_owner requires explicit owner ID/confirmation and retains audit/tombstones, not complete account erasure. Malformed policy/infrastructure uncertainty raises rather than silently destroying corpus. Before restore, isolate database and set RESEARCH_RESTORE_PENDING=1 on all web/worker/scheduler processes: pages503, Cable and research dispatch denied. research:restore_review interrupts copied runs/ingestion/query work without paid replay, purges disallowed corpus/copied chat bodies and keeps gate on until operator review of rights/backup/quota/billing; process liveness is not clearance. Private source/model policies require backup_retention_seconds1..604800 no longer than source retention plus backup_controls_verified=true and existing backup rights. Attestations do not establish actual encrypted/PITR/offsite backup acceptance. Protected full-database local rehearsal dumps contain application data, are not pure-fixture backups or automatically erased; their retention needs operator review. Logical SQL/vector/full-text removal is locally verified; physical vacuum/WAL/snapshot/provider erasure remains unverified, already-transmitted data cannot be recalled. Paid/private gates remain off and live/native/production acceptance remains separate.",
     "status": "implemented",
-    "updated_on": "2026-12-21",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#m8-expiry-dependency-invalidation-and-restore-quarantine",
+      "docs/research.md#m8-expiry-dependency-invalidation-and-restore-quarantine",
       "app/services/research/disposal.rb",
       "db/migrate/20261221000000_index_research_disposal_dependencies.rb",
       "app/services/research/restore_gate.rb",
@@ -150,9 +151,9 @@
     ],
     "summary": "M7 implements opt-in latest_earnings_v1, prompt research-tools-v1/earnings-quotes-v1, preserving legacy backend/conversations; new fixture chat defaults to this approved workflow. Exact latest event, listing, fiscal period and source event IDs must match; followups re-fetch/recheck permissions and cannot explicitly switch selected listing/period or raise conversation caps. Server developer prompt and tool permissions stay operator-owned. Rails selector and lowering-only output/tool/time controls retain ERB/Turbo/Stimulus. Material output deliberately uses bounded verbatim source quotations in strict JSON summary/results/outlook/risks, not unchecked financial paraphrases. Source existence alone is insufficient: quotation must occur in supplied passages; transcript forecasts need management label, cannot be reported results, and briefs are provider interpretation. Model synthesis is labelled extractive selection, not independent real-world truth or universal semantic validation. Coverage/unknown publication history and missing guidance/risks stay explicit. Conflicts/insufficient material abstain with empty claims and incomplete/no-evidence state. Invalid output fails before publication without refunding known usage. M7 fixture/legacy/UI validation uses original sources and fake inference, zero external calls/cost; private/live gates remain disabled. M8 disposal, M9 broader quality/live evaluation and native M6-06 acceptance remain separate gates.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#m7-grounded-earnings-workflow",
+      "docs/research.md#m7-grounded-earnings-workflow",
       "app/services/research/agent/earnings_workflow.rb",
       "app/services/research/agent/runtime.rb",
       "app/services/research/agent/lifecycle.rb",
@@ -181,9 +182,9 @@
     ],
     "summary": "M6-01..05 are locally implemented and verified, with M6-06 explicitly partial. Operator RESEARCH_CHAT_ENABLED=1 exposes owned /research_chats, default0 including Compose. ERB/shadcn/Tailwind/Turbo/Stimulus, no React/dashboard rewrite. UI lists/submits only original SYNTH:ALPHA FY2026/Q3 fixtures with zero external requests/cost, never private/live access or silent fallback. No-JS forms submit/stop explicitly; owner request-key dedup and GET-only snapshots/reconnect never create paid runs. Encrypted M5 canonical messages/run receipts are independent of broadcasts; immutable bounded sources metadata is cleared on redaction and guarded on reads. Warden Rails session plus random server-session token/SHA256 stored digest authenticates Cable independently; owner subscriptions, fixed30m password-bound chat lease, five-second expiry/revocation checks and logout revocation/exact remote disconnect. Snapshot polling cannot renew expired leases; explicit authenticated visits/submissions may renew, not global Devise idle timeout. Redis disconnect outage cannot prevent ordinary logout: persisted revocation remains authoritative and periodic checks close access. Token is not HTML/JS/query/job data. Development/production Redis prefixes differ; Compose web/research worker share Redis, same-origin protection retained. Content-free version1 refresh invalidations batch0.3s with immediate terminal events; guarded Turbo snapshots and five-second checks repair missed delivery. Connected finished chats use X-Chat-Version for 204 responses after access and evidence revalidation; disconnected or active chats poll full frames. Delivery errors log without undoing canonical publication. Disconnection clears visible messages; rejected/expired access stops polling and blocks late snapshots from restoring text. No-store HTTP/no-Turbo-cache pages; composer outside refresh, drafts never resubmit. Whole-output M4 validation still precedes published text, not unsafe per-token financial rendering or AG-UI. Attribute-free Rails allowlist sanitizes pinned Kramdown Markdown; model-authored links/images/scripts disabled, explicit citations only exact HTTPS equibles.com:443 without credentials/query/fragment. Progress, sources/time uncertainty, UTC timing, partial/errors, stop and reserved/known usage visible. Automated auth/ownership/logout/expiry/no-JS/redaction/rendering plus actual browser Redis-worker fixture completion, identical two-message/one-run offline/reload recovery, keyboard/themes/reduced-motion checked. Browser logout/back and expired-lease/late-snapshot fences passed. Development/production builds, eager loading, healthy services and isolated full-schema row/index/trigger/rollback/populated-vector restore passed; original volume and protected ignored backups retained, disposable accounts/records/helpers removed. Native bundled routes20 and Swift URL tests4 passed. Two isolated iOS chat tests failed at navigation selector and did not establish signed-in chat/session acceptance; failed experiment removed, not skipped/passed. Android lacks Java/SDK; native keyboard/navigation/background/network/logout acceptance remains open. No paid/provider/private enablement, M7 workflow, M8 disposal or M9 live-quality acceptance follows.",
     "status": "implemented",
-    "updated_on": "2026-12-21",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#m6-authenticated-research-chat",
+      "docs/research.md#m6-authenticated-research-chat",
       "test/javascript/research_chat_controller_test.mjs",
       "app/controllers/research_chats_controller.rb",
       "app/channels/application_cable/connection.rb",
@@ -225,7 +226,7 @@
     ],
     "summary": "M5-01 through M5-07 are locally verified backend services, not enabled private/paid access or live/quality acceptance. M6 separately adds fixture-only authenticated browser chat/shared Redis/canonical recovery. Owner-composite FK conversations/encrypted filtered messages/tool receipts retain immutable scope/limits/workflow/prompt/pricing and no raw tool results; SQL rejects chat rewriting except null redaction and immutable tool/run identities. Fixtures chat24h; private chat requires explicit1..86400s approval capped by rights, expired bodies redact without claiming backup erasure. Owned reads recheck permission/key fingerprints and retained evidence; current/as-of reads outlive dispatch deadlines without extending evidence validity, and display-only restoration cannot dispatch. Completed history is bounded/rechecked. Submission deduplicates owner request keys without charged replay; lowering-only operator/conversation caps, <=4 submissions, shared queued model/embedding run/conversation/UTC owner/app spend holds and known/uncertain reconciliation. Pinned prices and UTC window shifts stop rather than silently repricing. Sidekiq research worker2 is isolated from maintenance, atomic owner/global admission includes synchronous M4; queued/running/terminal claims use20s renewed leases under original90s deadline. Only before-claim contention may retry15s up to4 enqueues; model/MCP/whole paid runs never auto-replay. Stops checked during model streams/MCP bodies/between steps; incomplete answers contain no unsafe partial text and accepted work may still be billed. Expired leases interrupt, reserved undispatched usage releases, dispatched unknown usage stays uncertain and fences publication. Recovery startup/pre-claim/maintenance300s or research:recover also redacts expired chat bodies. One-way credential groups atomically share REST/MCP/quote capacity and queued holds; monotone per-key UTC usage survives key rotation and connection/owner deletion with nulled owner references. Rotation also conservatively carries the current counter onto a new key until UTC reset; distinct keys cannot prove separate remote accounts. Quote network occurs outside database locks with key/rights fencing; late old results/errors cannot overwrite newer credential evidence. Live quota requires reviewed<=30 daily capacity, explicit outside-use reservation and future<=24h review; missing/stale/unprepared allocation is source_budget_unknown. Numeric remaining headers constrain only explicitly reviewed UTC-day request semantics; unknown units stop, observations never raise allowance,429 blocks window/Retry-After diagnostic only. This does not verify actual provider header availability/units or remote consumption/billing. Full offline regression, development/production builds, healthy rebuilt web/maintenance/research worker/scheduler, eager loading, actual isolated research Sidekiq queued-to-completed original fixture with encrypted messages2/model receipts3/tool receipts2/zero external calls or cost, and full preserved-volume schema/rows/indexes/triggers/vector restore passed. Private account/rights/egress remain default off; native M6-06 and M7-M9 workflows/disposal/live-quality acceptance remain.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "db/migrate/20261107100000_add_durable_research_lifecycle.rb",
       "db/migrate/20261107110000_guard_research_chat_and_tool_receipts.rb",
@@ -247,7 +248,7 @@
       "compose.yml",
       "test/services/research_agent_lifecycle_test.rb",
       "test/services/research_agent_runtime_test.rb",
-      "README.md#m5-durable-research-lifecycle"
+      "docs/research.md#m5-durable-research-lifecycle"
     ]
   },
   {
@@ -265,7 +266,7 @@
     ],
     "summary": "M4-01 through M4-07 are locally implemented backend services, not enabled paid access, AG-UI compliance or the complete pilot. Runtime is synchronous; M5 wraps it with durable owned conversations/worker recovery/lowering-only holds, and M6 supplies fixture-only authenticated browser chat/shared Redis/canonical recovery. Default fixture uses original model/tools with zero external calls/spend. Explicit retained/live_mcp/mixed modes never silently fall back; retained requires matching owned M3 listing/fiscal/mode/as-of evidence and performs no MCP discovery. Live-only never implicitly includes retained passages; latest requires guarded M3 authoritative metadata and exact MCP event match. Unknown MCP knowability cannot support as-of; as-of is retained-only. No-evidence/stale-only retained states avoid inference. Sources preserve retained/live_mcp/fixture origins and synthetic markers; injected clients are fixtures, not live acceptance. Tool descriptions/results/documents are untrusted, allowlist/scope/schema validation precedes execution, canonical calls reuse evidence and fourth-step requests cannot incur unusable data calls. Admission1 owner/2 global; <=4 model steps/6 data calls/90s, <=10000 input per step/12000 cumulative input/4096 output including reasoning; context<=6 sources/6000 JSON tokens/64KiB, history<=9000 plus1000 framing. Shared model/embedding ceilings $0.05/run/$0.50 owner UTC day/$1 app UTC day; MCP controls/data share quote allocation<=16 exchanges/run/30 reviewed requests/day. No charged replay/provider switching; unknown usage blocks paid reservations. Permissions/keys/revisions/freshness/expiry rechecked across steps and locked local-only publication; revoked results cannot publish, known usage settles, transmitted data cannot be recalled. Citation presence is not full claim entailment/financial correctness. Internal version1 events carry run/sequence/UTC lifecycle/progress/safe errors; text waits for whole-output validation/publication, not unsafe per-token browser streaming. Local/delivery errors surface and post-commit failure preserves completed publication. Default-off agent_enabled/derived_answers/inference_models and verified rights; MCP needs mcp_enabled/reviewed tools and M5 reviewed quota. No private approval or live/paid call occurred. Native M6-06 and M7-M9 workflow/disposal/live-account/quality acceptance remain.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/services/research/agent/runtime.rb",
       "app/services/research/agent/policy.rb",
@@ -277,7 +278,7 @@
       "app/models/research_model_attempt.rb",
       "test/services/research_agent_runtime_test.rb",
       "test/services/research_agent_adapters_test.rb",
-      "README.md#m4-application-owned-native-loop"
+      "docs/research.md#m4-application-owned-native-loop"
     ]
   },
   {
@@ -295,7 +296,7 @@
     ],
     "summary": "M4 adapter/audit foundations are implemented locally, not enabled paid access or a browser chatbot. Locked OpenAI0.120.0/mcp1.9.0/Faraday2.15.1/event_stream_parser1.0.0 support Ruby3.3/Rails7.1. Responses pins gpt-5.4-mini-2026-03-17, low reasoning/store=false/encrypted stateless continuation, bounded output/streams, no retries/background/parallel tools/failover; recursive SDK serialization preserves typed usage/reasoning. Text waits for complete-content validation so split credentials cannot escape. MCP fixes https://mcp.equibles.com/mcp with encrypted owner bearer auth and explicit2025-11-25 negotiation/SDK sessions/SSE/JSON/cancellation; no OAuth/browser/stdio/sampling/roots/elicitation. Faraday reuses pinned OpenAI deadline-calibrated NetHTTP sockets/fused-body closure, not a new HTTP/SSE transport or asynchronous timeout wrapper; <=5s request/256KiB reply, GET resumption denied. Discovery<=2 pages200 tools; changed schemas/remote refs rejected. GetEarningsCallEvent/GetEarningsBrief/GetEarningsCallTranscript fix exact scope/limit1 brief/limit50 offset0,50 transcript; descriptions are untrusted. Rendered identity/date/range headers checked, date-only UTC preserved, publication/knowability unknown and unsupported formats fail closed. Owner FK/immutable model/prompt/selectors/credential/retrieval audit contains no raw prompts or tool results. Model/embedding spend shares owner/global UTC allowance with owner-then-global lock order/known-uncertain reconciliation, unknown dispatch blocks subsequent paid work. Original SDK tests make no provider account/paid calls. M4 separately implements the native loop, M5 adds encrypted conversations/durable worker/control budgets; authenticated browser chat/reconnect/disposal and live/M0/M9 acceptance remain unestablished.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "Gemfile.lock",
       "app/services/research/agent/openai_model.rb",
@@ -308,7 +309,7 @@
       "db/migrate/20261107090000_add_research_agent_receipts.rb",
       "db/migrate/20261107090100_guard_research_agent_identity.rb",
       "test/services/research_agent_adapters_test.rb",
-      "README.md#m4-model-and-mcp-adapter-foundation",
+      "docs/research.md#m4-model-and-mcp-adapter-foundation",
       "https://github.com/openai/openai-ruby",
       "https://ruby.sdk.modelcontextprotocol.io/client/transports/",
       "https://equibles.com/docs/mcp/tools/earnings"
@@ -338,7 +339,7 @@
     ],
     "summary": "M3 retrieval/context preparation is implemented locally; M4 separately implements inference/agent adapters and the native loop, not chat. Eight UTC clocks distinguish event/publication/knowability/first receipt/last verification/index/recheck/deletion; immutable basis/confidence/offset/raw unconfirmed dates and source UTC proof prevent receipt substitution or unproved historical availability. Legacy provenance is not invented. Unchanged-source refetch advances verification/relevance only, never receipt/known/deletion; ready replay is not verification. Current mode labels unknown publication/knowability and excludes future evidence. As-of requires historical permission, confirmed revision-specific knowability with matching ingested UTC proof and <=cutoff dates; then-known versions may have been downloaded/indexed later. Unknown or tied restatement timelines conservatively block the document, including failed/newer versions without older fallback. Owner/provider/exact listing/presentation-instrument/fiscal period/source kind/approval/current policy retention/rights/revocation/expiry/version/mode are database filters before ranking. Keyword English generated tsvector/GIN/websearch/ts_rank_cd is the default; hybrid is explicit opt-in until M0/M9 proves >=5pp quality benefit. Exact eligible cosine candidates require similarity >=0.5, with materialized distances preventing ANN truncation; RRF 1/(60+rank) per channel, <=100 candidates/channel, checksum dedup, optional known-date tie-break recency, 5s transaction-local SQL timeout. Original adversarial tests exclude 106 closer wrong-listing passages and verify the HNSW trial is not used for exact ranking; no persistent ANN index. Latest resolves up to 50 REST investor events including uncaptured ones and verifies exact event identity/period before selecting a matching brief or complete transcript, never an older brief/corpus-derived latest; unknown dates/placeholders/missing or exhausted windows are explicit. Latest metadata TTL <=15m capped by owner freshness; earnings recheck differs from retention, filings/company-fact rules have no age cutoff, quote rules use 120s observation age. Quote/fact rules do not add ingestion connectors. Questions <=500 cl100k tokens/2000 chars/4096 bytes; context <=6 passages/6000 actual JSON tokens (default4000)/64KiB; requests90s, source metadata calls<=2 sharing quote quota. Query embeddings share existing M2 owner/global UTC budgets and cross-request uncertainty protection, with known usage reconciled even on late rejection; M4 model receipts join the same allowance. Durable retrievals store digests/selectors/IDs/fingerprints, not raw questions/query vectors. Completed replay rechecks original selection and cannot silently retry paid work. Context includes source IDs/dates/period/citations/uncertainty with no-evidence/stale-only states, not fabricated fallback. EvidenceSet dispatch rechecks permissions/credentials/revision/fingerprints/expiry/space immediately before external block outside transactions; local publisher runs under locked source rows after recheck. M4 uses these guarded dispatch/publication contracts. Now-disallowed results cannot publish; transmitted data cannot be recalled. M0 account/rights/egress, M5-M7 conversations/worker controls/chat, M8 physical disposal/backups and M9 acceptance remain gates. No live/paid requests or private approval population occurred.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "db/migrate/20261107080000_add_research_retrieval.rb",
       "db/migrate/20261107080100_add_research_verification_clock.rb",
@@ -355,7 +356,7 @@
       "test/services/research_temporal_test.rb",
       "test/services/research_retriever_test.rb",
       "test/services/research_latest_earnings_test.rb",
-      "README.md#m3-temporal-and-hybrid-retrieval",
+      "docs/research.md#m3-temporal-and-hybrid-retrieval",
       "https://www.postgresql.org/docs/16/textsearch-tables.html",
       "https://www.postgresql.org/docs/16/textsearch-controls.html",
       "https://api.equibles.com/openapi/v1.json"
@@ -382,7 +383,7 @@
     ],
     "summary": "M2 Rails/Active Job ingestion is implemented with original public SYNTH:ALPHA FY2026/Q3 v1/v2 fixtures separate from owner-private Equibles exact-period transcripts/briefs. Arbitrary URLs/uploads/chats/accounts/filings/unreviewed sources are excluded. approved_owners defaults empty; quote flags/key possession/reported permission do not authorize private research. Explicit rights/reference/exact listing/kind/current expiry/retention/freshness/daily allocation and OpenAI processing/account/retention/backup approval are required; history is opt-in. No live provider or paid embedding request was executed; M0 prerequisites and M8 disposal/backups remain. Fixed HTTPS uses encrypted owner key, exact ticker/event/period, hasTranscript rather than document ID, no partial/filed/presentation-only transcript, <=2 pages50 turns, <=3 source calls/ingestion including resume, timeout5s/caps256KiB/no retry/redirect. UTC SourceQuota shares quote connection counters; external MCP/dashboard key usage is unobservable. UTF8/NFC/canonical metadata/checksum and M3 temporal proof preserve unknown speakers, roles/sections/normalized citation spans/turn/audio/fiscal/dates/corrections and structured brief JSON. Credentials/empty/malformed content are rejected; cl100k_base tiktoken_ruby0.0.17 enforces <=800 tokens/passages/<=50 within-segment overlap. openai0.120.0/URI0.13.3 stay pinned without Rails upgrade. SDK uses text-embedding-3-small/1536/cosine, batches<=4, no retries/logging/raw retention, fixed endpoint/1MiB reply cap/explicit idempotency header and count/index/model/usage/finite/nonzero float32 checks. Receipts reserve nanodollars before dispatch and reconcile known usage even on late rejection; dispatched/uncertain batches remain blocked across request keys until review. Batch identity includes space; client preparation rejects server-key rotation. Limits20000 owner UTC tokens/$0.05 request/$0.50 owner day/$1 app day at $0.02/1M input are shared with M3 query embeddings and M4 model receipts, not separate allowances; unknown model usage also blocks embedding reservations. Jobs contain ID only; deduplicate request/source/revision/checksum, preserve settled stages, use short locks/no network-spanning transactions and recheck approval/credentials/generation/rights/revision expiry/revocation/deletion. Accepted corrections immediately supersede old current evidence; incomplete/failed indexing cannot fall back to old text as current. Only complete vectors publish; history is purged unless allowed, deleted fingerprints cannot silently recreate. M3 adds distinct verification: unchanged successful refetch refreshes relevance without renewing receipt/known/deletion; ready replay is not refetch. Unknown source times remain null; strict M1 nearest excludes them, while M3 labels current uncertainty and denies unproved as-of history. Synthetic hashes are test vectors, not semantic research. M2 itself supplies no chat runtime; M4 separately implements model/MCP adapters and a bounded backend loop without enabling paid access or chat.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/services/research/ingestor.rb",
       "app/services/research/policy.rb",
@@ -397,7 +398,7 @@
       "test/services/research_embedder_test.rb",
       "config/research_ingestion.yml",
       "Gemfile.lock",
-      "README.md#m2-permission-aware-ingestion-and-embedding",
+      "docs/research.md#m2-permission-aware-ingestion-and-embedding",
       "https://api.equibles.com/openapi/v1.json",
       "https://github.com/openai/openai-ruby/tree/v0.120.0",
       "https://github.com/IAPark/tiktoken_ruby/tree/v0.0.17"
@@ -416,10 +417,10 @@
     ],
     "summary": "M1 keeps exact cosine search with no persistent ANN index. bin/research-vector-benchmark refuses non-test environments/databases, generates 24 original synthetic documents/120 passages for two owners at 1536 dimensions, and compares 20 exact-company/period filtered top-five queries against independent Ruby cosine ground truth. Trial indexes/data are transactionally rolled back; actual ANN index use, owner/period eligibility and refreshed test statistics are checked. M2 fixtures explicitly mark complete revisions ready/current. Original M1 warm-cache SQL candidate-ID sample on 2026-11-07: exact recall@5 1.00/p95 1.183ms; HNSW ef_search=40 recall 0.77/p95 1.438ms/build 37ms/index 991232 bytes; IVFFlat lists=10/probes=1 recall 0.32/p95 1.235ms/build 22.063ms/index 1073152 bytes. Vector payload 737760 bytes; relational p95 baseline 0.187ms, HNSW 0.198ms, IVFFlat 0.161ms. M2 stricter-eligibility rerun: exact recall 1.00/p95 1.731ms; forced-plan HNSW recall 0.77/p95 125.193ms and IVFFlat recall 0.26/p95 125.295ms. These different query shapes and forced ANN plans are not production benchmarks or M0/M9 end-to-end acceptance. Keep the exact baseline; remeasure filtered recall/latency/build/storage/write and relational impact at representative permitted load before ANN adoption. This benchmark makes no live provider or inference/embedding calls. M2 ingestion, M3 retrieval and M4 native backend are separately implemented; disposal and M9 end-to-end quality acceptance remain pending.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "bin/research-vector-benchmark",
-      "README.md#m1-index-decision-and-repeatable-benchmark",
+      "docs/research.md#m1-index-decision-and-repeatable-benchmark",
       "https://github.com/pgvector/pgvector/tree/v0.8.1"
     ]
   },
@@ -439,7 +440,7 @@
     ],
     "summary": "Local M1-M3 research storage coexists with relational PostgreSQL16.15 using pgvector0.8.1/Neighbor0.6.0 on Rails7.1/Ruby3.3; Neighbor1.x needs newer Rails. Five original owner-scoped document/revision/passage/space/vector(1536) cosine tables plus M2 ingestion/attempt and M3 retrieval receipts retain provenance. Composite owner/checksum/chunker/preprocessing/current-revision foreign keys, SHA256/bounds/finite/nonzero/dimensions, one-active-space and immutable SQL space identity protect storage. M2 adds pending/ready/failed indexing, source metadata, supersession and current pointer/generation. M3 adds immutable temporal basis/confidence, verification separate from receipt/retention, generated English full-text/GIN and owner-bound query attempt accounting with exactly one request association. New revisions are not implicitly indexed. Strict space.nearest requires ready nonsuperseded current evidence and known/received cutoffs plus current rights/revocation/retention; it is not M3's exact company/period/permission-aware current/as-of/hybrid interface, which is separately implemented. Unique space-passage versions resume missing embeddings; activate! checks complete current indexing (including unknown publication history) and atomically retires old space under owner lock. Application ingestion/purge/cutover use short owner locks outside provider calls. No permission grant, research controller, live egress or inference/chat runtime follows. Data/receipts restrict deletion pending M8 disposal. Migrations preserve extension/data/budget provenance on application rollback; SQL retains original ledger/space identity triggers, with isolated populated-vector restore verification.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "db/migrate/20261107060000_create_research_storage.rb",
       "db/migrate/20261107070000_add_research_ingestion.rb",
@@ -449,7 +450,7 @@
       "app/models/concerns/research_ownership.rb",
       "test/models/research_storage_test.rb",
       "Gemfile.lock",
-      "README.md#research-storage-and-exact-vector-queries",
+      "docs/research.md#research-storage-and-exact-vector-queries",
       "https://github.com/ankane/neighbor/tree/v0.6.0"
     ]
   },
@@ -467,12 +468,12 @@
     ],
     "summary": "M1 database packaging/rehearsal is implemented locally: Dockerfile.postgres compiles checksum-pinned pgvector 0.8.1 with portable OPTFLAGS on the unchanged digest-pinned PostgreSQL 16.15 base and copies only extension artifacts into the final image. Compose keeps the existing postgres_data volume/path and credentials; the original cluster system identifier and app health survived recreation. bin/pgvector-rehearsal reads the running development DB, retains private mode-0600 custom dumps under ignored storage/backups with mode-0700 parent, restores into a unique network-none memory-backed helper, compares all public-table row fingerprints/indexes/triggers, and verifies vector/relational joins, SQL rollback and append-only trigger behavior. A second dump/restore verifies populated 1536-dimensional vectors alongside original tables. Concurrent source changes fail; scratch container is removed while backup is intentionally retained. This is a local small-database rehearsal, not offsite encryption/PITR or a full roles/secrets/Redis/uploads backup. Never commit backups or delete the original volume. Image availability alone does not enable vector in a DB; the research storage migration enables/verifies 0.8.1 separately. Roll application code back while retaining extension-capable DB/tables/vectors; no automatic DROP EXTENSION/CASCADE or base-image downgrade on an extension-using cluster. Managed/production extension availability, administrator privileges and isolated restore are separate deployment gates; local rails is a superuser, not a production privilege recommendation.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "Dockerfile.postgres",
       "compose.yml",
       "bin/pgvector-rehearsal",
-      "README.md#postgresql-vector-foundation",
+      "docs/development.md#postgresql-vector-foundation",
       "https://github.com/pgvector/pgvector/tree/v0.8.1"
     ]
   },
@@ -489,9 +490,9 @@
     ],
     "summary": "Selected design candidates, not enabled integrations: OpenAI Responses gpt-5.4-mini-2026-03-17 (400000 context/272000 max input/128000 max output; $0.75 input/$0.075 cached/$4.50 output per 1M tokens) and text-embedding-3-small (1536 dimensions/cosine; 8192 max input; $0.02/1M input). GPT-5-mini was rejected as deprecated. Application ceilings are far smaller; full run inference estimate $0.027432 before tax/hosting/Equibles, daily 20000 embedding tokens $0.0004. M0-02 remains partial: account access/tier, account controls, spend and approved egress are unverified. Proposed foreground store:false, no provider files/conversations/hosted tools/background mode, review prompt caching separately; default abuse logs up to 30 days with legal/safety exceptions still apply to inference/embeddings, optional ZDR requires approval, no default training absent opt-in. M0-03 is partial: user-reported Equibles permission granted, received 2026-11-07; this is not independently verified provider approval or its actual approval date. Exact actions, Free/Plus plan/dataset scope, storage/indexing, embeddings, OpenAI processing, derived-answer/display rights, retention/backup conditions and approval reference are unrecorded. Do not infer unrestricted permission or a denial. README records the report, rights matrix and details still to obtain; no support request sent by this app. Offline original synthetic fixtures/stubbed tests can proceed; no paid calls made or authorized, real-source egress remains disabled, no automatic Pro upgrade and entitlements unchanged/default-disabled. Equibles research ceiling proposed <=30 calls/owner/day or smaller verified shared-account capacity. Retain model/dimension/chunker/source-revision provenance and separately budget re-embedding; no dated embedding snapshot is listed. No Anthropic failover without separate review.",
     "status": "user_decision",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#provider-selection-and-unresolved-gates-m0-02-m0-03",
+      "docs/research.md#provider-selection-and-unresolved-gates-m0-02-m0-03",
       "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
       "https://developers.openai.com/api/docs/models/text-embedding-3-small",
       "https://developers.openai.com/api/docs/guides/embeddings",
@@ -510,11 +511,11 @@
       "non-vector baseline",
       "acceptance targets"
     ],
-    "summary": "M0 scope/acceptance/dependency decisions are specified, not runtime-implemented: latest_earnings_v1 covers one company/latest call and at most three follow-ups; reviewed tool candidates are GetEarningsCallEvent/GetEarningsBrief/GetEarningsCallTranscript. Exact-period/full-text baseline precedes vectors; hybrid needs >=5 percentage-point recall@5 gain without correctness/budget/latency regression. Targets include 24 synthetic documents/120+ passages and 40 questions, recall@5 >=90%, claim support >=95%, zero ownership/temporal leaks or invented numbers. Ceilings: 12000 cumulative input and 4096 output tokens/run, 4 model requests, 6 data-tool calls, 90 seconds, 1 active run/owner and 2 globally. Spend reservations <=$0.05/run, $0.20/conversation, $0.50/owner/day, $1/application/day include embeddings; no paid calls are authorized. Latest-call metadata rechecked after 15 minutes; expired/revoked sources excluded on reads before asynchronous deletion. Synthetic retention <=30 days/backups <=7; real retention requires permission. README records exact graph: M1->M2->indexed M3, M4+M5 before paid runs, M5->M6, M3-M6->M7, M8 before licensed retention and M9 alongside every slice. Model candidates are selected separately; account verification and real-data permissions remain pending prerequisites.",
+    "summary": "M0 scope/acceptance/dependency decisions are specified, not runtime-implemented: latest_earnings_v1 covers one company/latest call and at most three follow-ups; reviewed tool candidates are GetEarningsCallEvent/GetEarningsBrief/GetEarningsCallTranscript. Exact-period/full-text baseline precedes vectors; hybrid needs >=5 percentage-point recall@5 gain without correctness/budget/latency regression. Targets include 24 synthetic documents/120+ passages and 40 questions, recall@5 >=90%, claim support >=95%, zero ownership/temporal leaks or invented numbers. Ceilings: 12000 cumulative input and 4096 output tokens/run, 4 model requests, 6 data-tool calls, 90 seconds, 1 active run/owner and 2 globally. Spend reservations <=$0.05/run, $0.20/conversation, $0.50/owner/day, $1/application/day include embeddings; no paid calls are authorized. Latest-call metadata rechecked after 15 minutes; expired/revoked sources excluded on reads before asynchronous deletion. Synthetic retention <=30 days/backups <=7; real retention requires permission. The research guide records the dependency graph: M1->M2->indexed M3, M4+M5 before paid runs, M5->M6, M3-M6->M7, M8 before licensed retention and M9 alongside every slice. Model candidates are selected separately; account verification and real-data permissions remain pending prerequisites.",
     "status": "user_decision",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#m0-research-pilot-specification",
+      "docs/research.md#m0-research-pilot-specification",
       "todo.md#m0-scope-prerequisites-and-dependency-order"
     ]
   },
@@ -532,13 +533,13 @@
     ],
     "summary": "Existing PostgreSQL gains pgvector alongside relational records, not a replacement/separate mandatory vector DB. M1-M6 storage, permission-gated ingestion, temporal retrieval, bounded model/MCP adapters, durable limits and authenticated fixture-only Hotwire chat are locally implemented. M7 adds versioned extractive latest-earnings/source/event validation and lowering-only Rails controls; M8 adds dependency-aware SQL/vector/text disposal, message redaction, tombstone/late-job fences and restore quarantine. See milestone implementation records for current acceptance. Native M6-06 remains partial. M3 labels unknown current availability but cannot prove historical/as-of knowability; owner/rights/lifecycle/company/period/mode filters precede ranking. Keyword stays default pending M9 hybrid quality. Latest event resolves before exact brief/transcript, old briefs never masquerade as latest; receipt/verification/index clocks never imply publication/knowability. Refetch can refresh relevance without renewing deletion. Corrections supersede current evidence; then-known historical versions need confirmed timelines/historical permission. Private access remains disabled; user-reported permission cannot fill actual scope/account/egress gaps. Native chat/session, actual backup/provider erasure and M9 live-quality acceptance remain gates. Citation presence is not full entailment; M7 validates quotations, not independent truth. No instantaneous erasure, paid-call authorization, trading or guaranteed-return claims follow.",
     "status": "user_decision",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "todo.md#m-rails-native-research-agent-shared-vector-storage-and-time-aware-rag",
-      "README.md#rails-native-conversational-research-assessment",
-      "README.md#research-storage-and-exact-vector-queries",
-      "README.md#m2-permission-aware-ingestion-and-embedding",
-      "README.md#m3-temporal-and-hybrid-retrieval"
+      "docs/research.md#rails-native-conversational-research-assessment",
+      "docs/research.md#research-storage-and-exact-vector-queries",
+      "docs/research.md#m2-permission-aware-ingestion-and-embedding",
+      "docs/research.md#m3-temporal-and-hybrid-retrieval"
     ]
   },
   {
@@ -555,11 +556,11 @@
     ],
     "summary": "Application-owned Ruby research retains ERB/Turbo/Stimulus and shadcn/Tailwind, not CopilotKit adoption/frontend rewrite; CopilotKit is an architectural reference. M4 installs pinned OpenAI Responses/reviewed Equibles MCP/bounded orchestration/internal events; M5 adds encrypted owner conversations, immutable prompts/workflow/prices, lowering-only limits/shared holds and durable Sidekiq leases/recovery/cancellation. M6 adds default-off original-fixture chat, independently authenticated Cable, shared Redis/batched canonical snapshots and browser reconnect without resubmission. M7 adds strict extractive latest_earnings_v1, labelled provenance/abstention and native limits. M8 adds dependency-aware corpus/chat disposal and explicit restore quarantine preserving billing uncertainty; see milestone records for current acceptance. These do not enable paid/provider/private access or Anthropic/failover. M2 supplies bounded ingestion/embedding/shared accounting, M3 guarded temporal context. Native M6-06 is partial: iOS chat navigation failed, Android lacks Java/SDK. Durable state is canonical independently of browser events. Reserve before calls without network-spanning locks; local caps cannot guarantee provider bills. Latest event resolves before exact brief/transcript. No trading/write tools, silent switching or implicit rights expansion; internal events are not AG-UI compliance. M0 account/egress/retention readiness, actual backup/provider erasure and M9 live/quality acceptance remain unverified.",
     "status": "user_decision",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#rails-native-conversational-research-assessment",
-      "README.md#m2-permission-aware-ingestion-and-embedding",
-      "README.md#m5-durable-research-lifecycle",
+      "docs/research.md#rails-native-conversational-research-assessment",
+      "docs/research.md#m2-permission-aware-ingestion-and-embedding",
+      "docs/research.md#m5-durable-research-lifecycle",
       "app/services/research/agent/lifecycle.rb",
       "plan.md#current-direction-demonstrate-engineering-not-launch-a-trading-business",
       "app/controllers/application_controller.rb",
@@ -580,14 +581,14 @@
     "aliases": ["toast", "flash", "notifications", "animation", "dismissal"],
     "summary": "Shared notice and alert flash messages use the Stimulus alert controller and toast CSS: 180 ms slide/fade entry, automatic dismissal after 3000 ms, then 200 ms slide/fade exit before removal. Manual dismissal uses the same exit animation without resetting it on repeated clicks. Disconnect clears timers; Turbo before-cache removes toasts to prevent stale history restoration. Existing reduced-motion CSS minimizes animations. Inline warnings without the alert controller remain persistent.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/javascript/controllers/alert_controller.js",
       "app/views/layouts/_messages.html.erb",
       "app/assets/stylesheets/ui.css",
       "test/javascript/shell_test.mjs",
       "test/integration/application_shell_test.rb",
-      "README.md#frontend-and-ui-development"
+      "docs/development.md#frontend-and-ui-development"
     ]
   },
   {
@@ -608,9 +609,9 @@
     ],
     "summary": "Desktop-first ERB shell uses application-owned shadcn-ui0.0.15 copies with attribute preservation/fluid cards. tailwindcss-rails3.3.x delegates to tailwindcss-ruby3.4.19; Node packages provide v3 theme plugins only. Development assets and Rails start together through bin/dev and bundled Foreman; global gem installation or a stale rbenv shim is not required, bin/rails retains its executable bit for Procfile process spawning, and the Tailwind watcher uses the always mode required when Foreman closes child stdin. User corrected the React request: Rails/Hotwire only, including Dashboard. React/React DOM/esbuild and dashboard:build removed; existing Sprockets/import maps/Turbo/Stimulus/Tailwind pipeline handles charts and persistence. Bootstrap supplies Sass grid only, legacy controls use Tailwind adapter. Link compiled tailwind.css, disable SassC CSS compression while preserving Sass compilation, responsive overrides in components layer and scoped legacy text-muted. Docker runs npm ci/assets; rebuild images after source changes. Sidebar desktop collapse/grouped links, mobile modal/inert focus trapping, Escape/overlay dismissal/no-JS fallback; profile native details. Search/list streams replace Turbo IDs and stock-search redirects _top. Light/Grey/Dark/Ground/Green tokens share a cascade layer across controls/demo/alerts/meters. Ground uses soil-brown surfaces, warm sand text and clay accents; Green uses deep forest surfaces, pale sage text and fern accents, with high-contrast semantic colors. Blocking theme.js precedes CSS, localStorage theme syncs tabs/history/Turbo; all dark palettes set dark class. Selector hidden without JS; denied storage explicitly warns while keeping in-page choice. Emit hsl(var(...)) through Sass unquote. Dashboard provider/UI-only state separately recorded; no fake global search/inbox.",
     "status": "implemented",
-    "updated_on": "2026-12-17",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#frontend-and-ui-development",
+      "docs/development.md#frontend-and-ui-development",
       "Gemfile",
       "Gemfile.lock",
       "Procfile.dev",
@@ -653,11 +654,11 @@
     ],
     "summary": "Approved UI direction is Avi Flombaum shadcn/ui on Rails, not an invented Avb package: shadcn-ui0.0.15/Tailwind v3, ERB/Sprockets/import maps/Turbo/Stimulus and incremental legacy migration. On2026-11-08 user withdrew the brief React request and confirmed Rails/Hotwire only. No React or JS bundler, including Dashboard; chart interactions and UI preference state use Stimulus. Generators copy application-owned code and overwrite customizations, so inspect releases/dependencies before running. Published gem differs from upstream main; upstream uses v3 configuration, not Tailwind v4.",
     "status": "user_decision",
-    "updated_on": "2026-11-08",
+    "updated_on": "2026-12-22",
     "sources": [
       "Gemfile",
       "Gemfile.lock",
-      "README.md#frontend-and-ui-development",
+      "docs/development.md#frontend-and-ui-development",
       "app/javascript/controllers/market_dashboard_controller.js",
       "package.json",
       "https://shadcn-on-rails.avi.nyc/docs/installation",
@@ -684,12 +685,12 @@
     ],
     "summary": "Before each response, assess available context and reuse relevant session evidence; avoid redundant retrieval and unnecessary tool calls. Before substantial work, retrieve only missing, uncertain, or stale task-relevant facts. In a new or resumed session, do not assume memory parity: check decisions, implementation status, sources, and freshness; retrieve relevant records once if applicability is unknown and verify unresolved details. Reconcile conflicts with current code and explicit user decisions. Review staged changes against the store before every authorized commit; include affected fact, decision, implementation-status, and source updates in that same commit. Source Control AI commit-message generation uses the first-line format type(scope):subject without a space after the colon, with a conventional type and an affected-area scope; repo is the broad cross-cutting fallback. Preserve IDs and actual dates, validate tests and a representative query, and leave records unchanged when no reusable facts change. Retrieval is local lexical search with no model/network call; Copilot still uses inference. Instructions guide rather than enforce this workflow. plan.md and todo.md are ignored local files; GitHub agents need the shared retrieval files committed and pushed.",
     "status": "implemented",
-    "updated_on": "2026-12-18",
+    "updated_on": "2026-12-22",
     "sources": [
       ".github/copilot-instructions.md",
       "lib/project_knowledge.rb",
       "bin/project-knowledge",
-      "README.md",
+      "docs/development.md#project-knowledge-retrieval",
       ".gitignore"
     ]
   },
@@ -716,14 +717,14 @@
     "aliases": ["Elvis endpoint", "ALVIS API", "Equibles MCP", "REST"],
     "summary": "Official ALVIS documentation describes browser chats, research workflows, and author-only PDF/Markdown exports. It directs developers using their own AI agent to Equibles MCP. A supported programmatic ALVIS chat/inference endpoint and automated export-ingestion rights have not been verified. Do not invent an endpoint or automate private browser APIs. This is not a general research blocker: REST documents provider-generated earnings briefs and insight scores, and MCP supports connected-assistant research. A separate model is optional for additional synthesis, not required merely to display documented research outputs. REST is recommended for backends/dashboards and MCP for conversation; coverage overlaps but is not identical. The screen-and-deep-dive recipe combines screening, ownership/insider evidence, fundamentals/valuation and earnings briefs. These research endpoints were not credential-tested by the eight-request quote/history exercise; validate selected endpoint access and availability separately.",
     "status": "open_question",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "https://equibles.com/docs/alvis",
       "https://equibles.com/docs",
       "https://equibles.com/docs/mcp-vs-rest",
       "https://equibles.com/docs/recipes/screen-and-deep-dive",
       "https://equibles.com/docs/api/endpoints/earnings",
-      "README.md#freeplus-educational-research-scope"
+      "docs/features.md#freeplus-educational-research-scope"
     ]
   },
   {
@@ -738,13 +739,13 @@
     ],
     "summary": "Read-only Kraken monitoring is implemented at /broker_connections but disabled by default pending encrypted runtime credentials and expiring owner-specific product/geography/terms review. Each refresh inspects documented key permissions/account/expiry before balances and optional latest 50 trades; exact feature scopes only. Current application password confirms setup/disconnect/elevation-review requests with a sensitive-action lockout. Elevation is a request only; no role or key activates trading. Execution-capable connections, paper acceptance, mandates, ALVIS integration, and live gates remain future work.",
     "status": "user_decision",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/controllers/broker_connections_controller.rb",
       "app/models/broker_connection.rb",
       "app/services/kraken_monitoring_refresh.rb",
       "config/kraken_monitoring.yml",
-      "README.md"
+      "docs/features.md#private-connections-and-read-only-kraken-monitoring"
     ]
   },
   {
@@ -789,10 +790,10 @@
     ],
     "summary": "The current direction is a professional portfolio analytics showcase using Rails ERB/Hotwire and Equibles, with personal hobby algorithmic trading allowed and proposed elevated per-user paper mode. The next evaluation stage prioritizes educational, source-linked research using Free/Plus resources; do not assume Pro is required or promise a target return/time to profit. Assess usefulness and state data, application and permission limitations accurately for provider escalation. Existing synthetic fills are not a live-data paper broker or validated backtester. The former commercial hub/community/marketplace roadmap is historical, not the current backlog. Public demo fixtures, private account data, paper state, and live state must remain distinct.",
     "status": "user_decision",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "plan.md#current-direction-demonstrate-engineering-not-launch-a-trading-business",
-      "README.md#freeplus-educational-research-scope",
+      "docs/features.md#freeplus-educational-research-scope",
       "https://equibles.com/pricing",
       "https://equibles.com/docs/alvis"
     ]
@@ -829,7 +830,7 @@
     ],
     "summary": "Authenticated /equibles_evidence stores encrypted owner API keys and owner-scoped JSONB quote snapshots; snapshots are not Rails-encrypted attributes. Refreshes one exact quote explicitly, with CSRF, password step-up for credential mutation, HTTPS and no-store responses. Default config has no approved subscriptions/rights. Verify subscription, paid quotes, automated read, private display and caching; separate history/AI/distribution rights remain unknown. Database locking bounds UTC-daily attempts and deduplicates refreshes for 60 seconds; zero retries. Snapshots separate source/receipt time, quality/delay and entitlement metadata. Failures retain old timestamps without synthetic fallback. Retention purges on access/refresh and through ExpireEquiblesEvidenceJob on the maintenance queue, manually or from a separate five-minute scheduler. This argument-free idempotent job rechecks current approval and original deadlines under each row lock, without credentials or provider requests. Scheduling is best effort, not a wall-clock deletion guarantee. Scheduler health requires a recent successful enqueue; failures terminate explicitly for container restart. Expiry/revoked rights cannot be bypassed by old snapshots or retroactive extensions. Real worker processing after downtime and PostgreSQL/Redis recreation was verified with synthetic records, then cleaned up. Legacy stock/social/search price cells show Unavailable even for existing stored prices; only owner evidence may display permitted quotes. Authorized bounded live contract checks were performed on 2026-11-07 without persisting provider payloads. They did not approve any owner, establish a named billing subscription or enable a global environment-key feed; required written usage permissions remain unresolved.",
     "status": "implemented",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
       "config/equibles_entitlements.yml",
       "app/models/equibles_connection.rb",
@@ -843,7 +844,29 @@
       "test/jobs/expire_equibles_evidence_job_test.rb",
       "test/services/evidence_maintenance_scheduler_test.rb",
       "test/integration/equibles_evidence_test.rb",
-      "README.md"
+      "docs/features.md#equibles-private-evidence-and-entitlements"
+    ]
+  },
+  {
+    "id": "equibles-metals-prices",
+    "title": "Equibles metals prices are perpetual contract quotes, not spot prices",
+    "aliases": [
+      "gold",
+      "silver",
+      "copper",
+      "XAUUSD",
+      "XAGUSD",
+      "XCUUSD",
+      "Forex commodities"
+    ],
+    "summary": "Equibles documents gold (XAU/USD) and silver (XAG/USD) in USD per troy ounce and copper (XCU/USD) in USD per pound under /v1/forex. Quotes are last trades of perpetual contracts on one crypto exchange tracking commodity price indexes, not spot, benchmark or settlement prices. Plus quotes are delayed 15 minutes; Pro quotes are real time. Free includes daily candles four hours after the UTC day ends, not current quotes. Earlier gold and silver officialRates are separate daily central bank quotations, not trade candles. This is documented provider coverage, not confirmation of account access. The stock dashboard does not use these routes.",
+    "status": "verified_fact",
+    "updated_on": "2026-12-23",
+    "sources": [
+      "https://equibles.com/docs/api/endpoints/forex",
+      "https://api.equibles.com/openapi/v1.json",
+      "app/services/equibles_client.rb",
+      "app/services/market_dashboard.rb"
     ]
   },
   {
@@ -861,9 +884,9 @@
     ],
     "summary": "Official price/OpenAPI contracts and eight authorized read-only probes were reviewed on 2026-11-07. Exact USD stock/class-share/ETF quote schemas, source/session metadata, daily/weekly bars, a five-year monthly sample and declared dividends/captured splits were verified without retaining prices. This is sample coverage, not maximum/global history, completeness or point-in-time backtest acceptance. Published price pagination max is 500 rows and quote batches max 25 symbols. OHLCV is split-adjusted, adjustedClose also reflects reconciled dividends and is not certified total return; inspect priceHistoryAdjusted before combining split periods. Published Free/Plus/Pro daily allowances are 100/10000/100000 shared by REST/MCP, resetting at UTC midnight; accepted 400/403/404 count, 5xx returns capacity. Headers expose current allowance. US Plus quotes are 15-minute-delayed SIP and Pro real-time SIP. Quote snapshots are not historical intraday candles; no streaming route is in the reviewed REST OpenAPI. Additional MIC-qualified/currency coverage exists in provider docs but is outside the current USD-only adapter. Public OpenAPI has no account/subscription inspection route; capabilities do not prove an exact named billing plan or expiry. C01 remains partial pending private billing confirmation; C02 contract/sample verification is complete.",
     "status": "verified_fact",
-    "updated_on": "2026-11-07",
+    "updated_on": "2026-12-22",
     "sources": [
-      "README.md#c01-c03-verification-review-2026-11-07",
+      "docs/features.md#c01-c03-verification-review-2026-11-07",
       "https://api.equibles.com/openapi/v1.json",
       "https://equibles.com/docs/api/endpoints/prices",
       "https://equibles.com/docs/data",
@@ -887,12 +910,12 @@
     ],
     "summary": "Equibles terms sections 5-6 (updated 2026-12-20) and licensing guide distinguish personal use from distribution. Within plan access, automated REST/MCP reads, owner-only storage and AI analysis for the subscriber alone are private use. Showing data or answers to other people is distribution, even behind sign-in. Free/Plus do not generally include end-user display; request prior written consent for delayed stock prices and derived figures via support. Active Pro covers in-product display of eligible data, including stock prices and quotes at least 15 minutes old, historical daily prices and figures calculated from them, on websites, apps and AI agents, including paid products. Give clear nearby Equibles credit with a plain followable link to equibles.com where possible; AI answers carrying data must name Equibles. The terms explicitly exclude prices and quotes less than 15 minutes old, options and FINRA data from this grant; end-user display requires prior written consent or a written Enterprise agreement. No downstream API, feed, database, bulk access or standalone resale under Pro. Businesses with trailing 12-month revenue plus funding of USD 250,000 or more need Enterprise. Eligible local copies may be retained for internal use after Pro ends; stop programmatic retrieval and new distribution. Existing attributed static content without bulk or programmatic access may remain. C03 remains blocked pending account and approval scope verification, including browser JSON refresh, hosted multi-user processing, backups and external AI retention. Owner approvals remain empty. No permission or feature was enabled by this review.",
     "status": "verified_fact",
-    "updated_on": "2026-12-21",
+    "updated_on": "2026-12-22",
     "sources": [
       "https://equibles.com/legal/terms",
       "https://equibles.com/docs/licensing",
       "https://equibles.com/tickets",
-      "README.md#c01-c03-verification-review-2026-11-07",
+      "docs/features.md#c01-c03-verification-review-2026-11-07",
       "config/equibles_entitlements.yml",
       "app/services/equibles_entitlement.rb"
     ]
@@ -910,14 +933,14 @@
     ],
     "summary": "Private Kraken connections belong only to their authenticated owner, use encrypted credentials/evidence, HTTPS except local development, password-confirmed sensitive actions and no secret redisplay. A unique dedicated-key fingerprint plus database row locking coordinates nonce generation, bounded refresh and disconnect. Disconnect removes credentials/evidence; unsafe scopes or revocation disable syncing. Receipts never substitute for source time. This read-only adapter has no execution, funding, generic proxy, export, job or stream path, and never supplies private data to social/public screens.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/models/broker_connection.rb",
       "app/services/sensitive_action_authentication.rb",
       "app/services/kraken_read_only_client.rb",
       "app/services/kraken_monitoring_refresh.rb",
       "test/integration/broker_connections_test.rb",
-      "README.md"
+      "docs/features.md#private-connections-and-read-only-kraken-monitoring"
     ]
   },
   {
@@ -932,7 +955,7 @@
     ],
     "summary": "Public /portfolio_examples shows fictional USD inputs, per-holding source timestamps, decimal values/cost bases/unrealized gain-loss, allocation and strict concentration rules. Old /portfolio_demo redirects to authenticated Dashboard. Missing prices leave totals incomplete, missing costs leave gain-loss unavailable, zero allocation is undefined. Loading/provider-error scenarios are simulations without provider calls or success fallbacks. Accessible architecture/request-flow diagrams and sanitized walkthrough explain provenance/cache/failure boundaries. Synthetic sector/company/history/performance/benchmark features remain gated; this is not live research or native-shell acceptance.",
     "status": "implemented",
-    "updated_on": "2026-11-08",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/services/demo_portfolio.rb",
       "app/services/portfolio_analytics.rb",
@@ -940,7 +963,7 @@
       "app/views/portfolio_demos/_walkthrough.html.erb",
       "test/integration/portfolio_demo_test.rb",
       "config/routes.rb",
-      "README.md"
+      "docs/features.md#portfolio-proof-of-concept"
     ]
   },
   {
@@ -956,7 +979,7 @@
     ],
     "summary": "Rails 7.1.3.4 with Minitest 6.0.6 reproduced line_filtering.rb argument-count failure. Gemfile constrains Minitest to compatible 5.27 without unrelated runtime upgrades. Initial A-E baseline passed 151 tests/2220 assertions; container foundation passed158/2278. On 2026-11-05, docker compose --env-file .env.docker --profile test run --rm test passed207 tests/2742 assertions with two workers, isolated PostgreSQL and faked providers. Coverage includes watchlist/Devise authority, encrypted private boundaries, secret generation, retention scheduling, synthetic ledger concurrency/idempotency/expiry and SQL append-only protections, explicit account-closure refusal, research-policy rejection, disabled deposit contracts, native navigation metadata and retrieval. Canonical PostgreSQL16 db/structure.sql preserves ledger triggers across parallel test schema loads. Eager loading and production image build/boot also passed; boot used only an ephemeral smoke secret. Rails tests do not verify subscriptions, eligibility, broker execution, device acceptance or legal approval. Native build evidence is separate.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "Gemfile",
       "Gemfile.lock",
@@ -967,7 +990,7 @@
       "test/models/user_test.rb",
       "test/lib/compose_env_test.rb",
       "test/jobs/expire_equibles_evidence_job_test.rb",
-      "README.md"
+      "docs/development.md#tests"
     ]
   },
   {
@@ -980,27 +1003,38 @@
       "PostgreSQL",
       "Redis",
       "containers",
+      "bin/dev",
+      "research_worker",
       "local infrastructure",
       "worker health"
     ],
-    "summary": "Local Compose is explicitly approved without restoring the historical ecosystem roadmap. Digest-pinned PostgreSQL 16.15 and Redis 7.4.12 use named volumes; only Rails port 3000 is published on loopback. Existing host services/data are untouched. Separate preparation and test services use isolated development/test databases. Active Job uses Sidekiq; tests use the test adapter. Sidekiq 8.0.10/connection_pool 2.5/JSON 2 preserve Ruby 3.3.0/Rails 7.1 compatibility; Linux platforms and frozen bundles prevent runtime lock changes. Worker and five-minute retention scheduler have actual heartbeat checks. Redis uses noeviction and AOF everysec; at-least-once jobs and potential recent-write loss are not exactly-once execution/outbox guarantees. No trading jobs or Sidekiq Web UI. SQL schema persistence and official signed PGDG PostgreSQL16 client tools preserve append-only sandbox triggers across schema loads; Ruby schema cannot. Explicit LOCAL_COMPOSE_HTTP=1 permits development HTTP only for exact loopback/emulator hosts under loopback publication, never production or arbitrary LAN hosts; no forwarded-header trust. bin/compose-env exclusively generates ignored mode-0600 secrets; preserve original secrets with volumes and never use down -v as routine cleanup. Container health, isolated regressions, volume recreation, worker restart, eager loading and production image build were verified. This is local development, not production release approval.",
+    "summary": "WEB_PORT=3000 docker compose --env-file .env.docker up --build -d --wait starts six local services: web, postgres, redis, worker, research_worker and scheduler. prepare runs db:prepare and exits 0; the test profile uses a separate database and the test job adapter. Only test mounts the nonsecret .env.example read-only for generator tests; all environment files stay out of the image. Only web publishes a loopback port and receives EQUIBLES_API_KEY and MARKET_DASHBOARD_ENABLED. The dashboard defaults off; set MARKET_DASHBOARD_ENABLED=1 in the ignored .env.docker for authorized local use. Host bin/dev runs Rails and the CSS watcher only. Active Job uses Sidekiq. The five-thread worker handles maintenance then default; the two-thread research_worker consumes research. The scheduler recovers stalled runs and queues quote expiry and research disposal at startup and every five minutes. Its heartbeat verifies both enqueues, not completion; workers have separate heartbeat checks. No trading jobs or Sidekiq Web UI. Digest-pinned PostgreSQL 16.15 and Redis 7.4.12 use named volumes isolated from host data. Redis uses noeviction and AOF everysec; possible duplicates and recent-write loss mean jobs are not exactly-once. Sidekiq 8.0.10/connection_pool 2.5/JSON 2 preserve Ruby 3.3.0/Rails 7.1 compatibility; Linux platforms and frozen bundles prevent runtime lock changes. SQL schema persistence and signed PGDG PostgreSQL 16 client tools preserve append-only sandbox triggers. LOCAL_COMPOSE_HTTP=1 permits development HTTP only for exact loopback/emulator hosts, never production or arbitrary LAN hosts; no forwarded-header trust. bin/compose-env exclusively generates ignored mode-0600 secrets; preserve them with volumes and never use down -v for routine cleanup. Earlier isolated regressions, volume recreation, worker restart, eager loading and production image build are not production release approval.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "compose.yml",
+      ".env.example",
+      ".dockerignore",
+      "test/lib/compose_env_test.rb",
+      "bin/dev",
+      "Procfile.dev",
       "Dockerfile",
       "Gemfile",
       "Gemfile.lock",
       "bin/compose-env",
       "bin/worker-healthcheck",
+      "bin/scheduler-healthcheck",
+      "app/services/evidence_maintenance_scheduler.rb",
       "config/initializers/sidekiq.rb",
       "config/sidekiq.yml",
+      "config/sidekiq_research.yml",
       "config/application.rb",
       "config/environments/test.rb",
       "app/services/private_request_transport.rb",
       "test/services/private_request_transport_test.rb",
       "db/structure.sql",
-      "README.md"
+      "README.md#run-with-docker-compose",
+      "docs/development.md#workers-and-scheduling"
     ]
   },
   {
@@ -1040,7 +1074,7 @@
     ],
     "summary": "Authenticated /sandbox_accounts persists a separate fictional USD ledger, bounded expiring password-approved mandates and fixed declarative trend-v1 rise/fall/flat fixtures. No provider/model input, external requests, broker key, deposits, reset, shorting or leverage. Opening cash/capital are positive up to10000, quantity1-100; notional/exposure/loss limits are required and bounded by capital, expiry within24h. Fixtures last15min in the simulation. Adverse slippage0.1% and fee0.1% rounded upward to cents; account locks serialize fee-inclusive limits/reservations/fills/revocation. Owner-bound UUID retries return original results rather than duplicate fills. Draft/active/paused/revoked transitions and expiry deny unauthorized evaluations; pause/revoke do not liquidate. SQL triggers plus ORM protections make orders/events append-only; canonical db/structure.sql is required. Account deletion is explicitly blocked for sandbox owners pending reviewed retention/closure, and enrollment warns users. These are synthetic mechanics, not licensed backtests, real broker paper fills, US-listed instruments, performance or live execution. Durable real-broker outbox/reconciliation, partial fills, ambiguous submits, calendars, separate credentials and release approvals remain unimplemented gates.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/services/sandbox_ledger.rb",
       "app/services/sandbox_strategy.rb",
@@ -1053,7 +1087,7 @@
       "test/services/sandbox_serialization_test.rb",
       "test/integration/sandbox_workflow_test.rb",
       "test/integration/sandbox_account_closure_test.rb",
-      "README.md"
+      "docs/features.md#private-synthetic-strategy-sandbox"
     ]
   },
   {
@@ -1068,7 +1102,7 @@
     ],
     "summary": "Public /research_demo uses original fixtures and a deterministic baseline, not ALVIS or model inference. A bounded observe-only schema pins model/rule/policy versions, fictional instrument, citations, fixed synthetic clock, freshness and expiry. Rejects unknown fields, injected instructions/endpoints, quantities, stale/missing/mismatched evidence, model changes and exhausted budgets with explicit reasons. No uploads, private records, credential access, model tools, external inference, orders or funding. This demonstrates policy mechanics, not research quality/performance, an external consent grant, a verified ALVIS endpoint or rights to ingest exports. Real-model privacy/egress/rights, licensed inputs and prospective evaluation remain gates.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/services/synthetic_research.rb",
       "app/controllers/research_demos_controller.rb",
@@ -1076,7 +1110,7 @@
       "test/services/synthetic_research_test.rb",
       "test/integration/research_and_native_contracts_test.rb",
       "https://equibles.com/docs/alvis",
-      "README.md"
+      "docs/features.md#synthetic-research-policy-lab"
     ]
   },
   {
@@ -1115,7 +1149,7 @@
     ],
     "summary": "Authenticated /deposit_information is an independent password-confirmed owner review/status surface with no credential collection, storage, transport, queue or funding operation. Default config is off; matching expiring owner/account/product/asset/network local review cannot activate an adapter. Offline validators check exact documented operation scopes/account expiry, methods and explicit monetary fields; missing fees/minimums never become zero. Legacy DepositAddresses lacks explicit asset/network identity and a memo/tag requirement indicator, so every destination is non-actionable and no address/tag is returned for use. Funding Beta needs separate review, not assumed unsupported. Actual account permissions and a safe operational adapter remain gated; future address reads must force new:false. Monitoring keys are never promoted/reused. No bank debit, wallet transfer, withdrawal, AI funding or conventional securities funding implication.",
     "status": "implemented",
-    "updated_on": "2026-11-05",
+    "updated_on": "2026-12-22",
     "sources": [
       "app/controllers/deposit_information_controller.rb",
       "app/models/deposit_information_capability.rb",
@@ -1126,7 +1160,7 @@
       "test/integration/deposit_information_test.rb",
       "https://docs.kraken.com/api-reference/funding/get-deposit-addresses",
       "https://docs.kraken.com/api-reference/funding/get-deposit-methods",
-      "README.md"
+      "docs/features.md#optional-deposit-information-review"
     ]
   }
 ]
