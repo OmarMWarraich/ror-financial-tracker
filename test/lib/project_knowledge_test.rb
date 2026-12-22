@@ -114,15 +114,14 @@ class ProjectKnowledgeTest < Minitest::Test
     end
   end
 
-  def test_m0_permission_report_does_not_invent_scope_or_enable_egress
-    ["M0-02", "M0-03"].each do |query|
+  def test_equibles_written_approvals_do_not_enable_paid_egress
+    ["M0-02", "M0-03", "Equibles written approvals"].each do |query|
       result = @knowledge.search(query).first
       assert_equal "m0-model-permission-readiness", result["id"]
       assert_equal "user_decision", result["status"]
       assert_includes result["summary"], "M0-02 remains partial"
-      assert_includes result["summary"], "M0-03 is partial"
-      assert_includes result["summary"], "user-reported Equibles permission granted"
-      assert_includes result["summary"], "approval reference are unrecorded"
+      assert_includes result["summary"], "owner confirmed all required written approvals from Equibles Support"
+      assert_includes result["sources"], "docs/features.md#equibles-product-scope"
       assert_includes result["summary"], "real-source egress remains disabled"
       assert_includes result["summary"], "default abuse logs up to 30 days"
       assert_includes result["summary"], "1536 dimensions/cosine"
@@ -246,8 +245,8 @@ class ProjectKnowledgeTest < Minitest::Test
     result = @knowledge.search("C03").first
     assert_equal "equibles-restricted-data-rights", result["id"]
     assert_includes result["summary"], "explicitly exclude"
-    assert_includes result["summary"], "C03 remains blocked"
-    assert_includes result["summary"], "Owner approvals remain empty"
+    assert_includes result["summary"], "published defaults, not the project's written terms"
+    assert_includes result["summary"], "Owner approvals remain empty in the default runtime configuration"
     assert_includes result["sources"], "https://equibles.com/legal/terms"
   end
 
@@ -255,6 +254,12 @@ class ProjectKnowledgeTest < Minitest::Test
     result = @knowledge.search("Kraken connection modes").first
     assert_equal "kraken-connection-modes", result["id"]
     assert_equal "user_decision", result["status"]
+
+    scope = @knowledge.search("Equibles product scope").first
+    assert_equal "showcase-and-hobby", scope["id"]
+    assert_equal "user_decision", scope["status"]
+    assert_includes scope["summary"], "hosted multi-user market data"
+    assert_includes scope["summary"], "evaluation targets, not implemented features"
   end
 
   def test_retrieves_copilot_maintenance_and_local_only_boundaries

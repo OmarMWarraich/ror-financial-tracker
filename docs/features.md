@@ -6,6 +6,20 @@ Start with the fictional examples. The local dashboard, private evidence and
 read-only monitoring have different access requirements. A working API key does
 not grant permission to share data, retain it or send it to a model.
 
+## Equibles product scope
+
+On 2026-12-23 the project owner confirmed receipt of all required written
+approvals from Equibles Support. This is the date of confirmation, not the
+provider's grant date. It supersedes earlier pending-consent notes in C03 and
+[M0-03](research.md#provider-selection-and-unresolved-gates-m0-02-m0-03).
+
+Evaluate a hosted, multi-user market data, portfolio analytics and research
+product on web and mobile, not just the local showcase. Include historical
+analysis, retained evidence, source-linked answers and sharing in the review.
+These are review targets, not claims of delivery. The production dashboard
+data source is still disabled. Written approvals do not configure individual
+accounts, establish endpoint availability or authorize paid AI or trading.
+
 ## Application features
 
 - Account registration, sign-in, and password recovery through Devise.
@@ -136,8 +150,8 @@ Its disposable database is separate
 from normal development data. No paid/credentialed provider request, real broker
 paper exercise, funding, public deployment or live trade was performed.
 
-Outstanding A-E gates: actual Equibles subscription and use/display/retention/
-distribution permissions; strategy-specific freshness/rights; Kraken owner
+Outstanding A-E gates: actual Equibles subscription and application of the
+written conditions; strategy-specific freshness/rights; Kraken owner
 product/geography/developer-terms review, conventional securities API access and
 actual xStocks eligibility; and future mandate/live/recovery-specific step-up
 workflows. These are not marked completed or enabled by the passing fake-based
@@ -213,7 +227,7 @@ this is not Kraken's quota or the provider's authoritative shared-account allowa
 Access and refresh enforce retention directly. The [maintenance worker](../app/jobs/expire_equibles_evidence_job.rb)
 also removes expired or unapproved evidence on a best-effort schedule. History,
 corporate actions, backtesting, AI processing, screenshots/recordings, native/API
-delivery, hosted display and redistribution require separate rights confirmation;
+delivery, hosted display and redistribution must follow the written conditions;
 none is implied by these private-display configuration flags.
 
 Official reference: [REST API](https://equibles.com/docs/api), [authentication](https://equibles.com/docs/authentication), [paid quotes](https://equibles.com/docs/api/endpoints/prices), [company screener](https://equibles.com/docs/api/endpoints/capital), and [errors and limits](https://equibles.com/docs/api/errors).
@@ -394,9 +408,9 @@ confirmed five colors, ten listings, independent ranges/cursor, metadata-only
 Redis/localStorage synchronization and reload recovery, with no React import
 or redundant island JSON payload.
 
-This completes the requested local real-data dashboard, **not** C01's still
-unverified exact named account plan/expiry, C03 caching/redistribution permissions,
-public hosting/screenshots/mobile distribution or any commercial launch.
+This completes the requested local real-data dashboard, **not** C01's named
+account plan/expiry verification, public hosting, mobile distribution or any
+commercial launch.
 
 ### C01-C03 verification review (2026-11-07)
 
@@ -441,7 +455,7 @@ Sources: [price contracts](https://equibles.com/docs/api/endpoints/prices),
 [pricing](https://equibles.com/pricing) and
 [error/counting rules](https://equibles.com/docs/api/errors).
 
-**C03: terms reviewed; required account-specific permissions remain blocked.**
+**C03: [written approvals obtained](#equibles-product-scope); published terms below describe the general case.**
 Reviewed 2026-12-21 against the [December 20 terms, sections 5-6](https://equibles.com/legal/terms#pro-distribution-rights)
 and [licensing guide](https://equibles.com/docs/licensing). Automated reads,
 private storage and AI analysis for the subscriber alone are personal use within
@@ -456,17 +470,11 @@ written consent or a written Enterprise agreement for end-user display.
 Pro does not authorize downstream APIs, feeds, databases or bulk access.
 These published terms do not verify this account or the scope of prior consent.
 
-Before enabling retained private evidence, obtain provider confirmation covering
-the exact subscription, datasets, personal automated/non-display reads, private
-application display, caching and backup retention/deletion periods. Separately
-ask about backtesting, derived analytics, third-party AI inference versus model
-training, public screenshots/recordings, native/mobile delivery, hosted end-user
-display, downstream API access and redistribution; record exclusions and any
-attribution/expiry conditions. Use [provider support](https://equibles.com/tickets)
-or [support@equibles.com](mailto:support@equibles.com), without including the API
-key. No ticket was submitted and no missing permission was assumed.
-Until that evidence and the actual owner are established, the empty approval
-configuration and all history/AI/distribution/trading gates remain unchanged.
+Apply the written conditions to each dataset and delivery channel. Check the
+actual account, attribution, delay, retention, backup, deletion and expiry
+settings before rollout. Distinguish in-product display from downstream feeds
+and inference from training. The correspondence is private; do not infer
+specific terms from these general rules. Default owner lists remain empty.
 
 ### Free/Plus educational research scope
 
@@ -516,13 +524,9 @@ in the eight-request quote/history exercise. Validate each selected endpoint's
 plan access, provenance and availability rather than treating missing ALVIS
 inference access as a general lack of usable insights.
 
-For support, distinguish plan access from usage permission. Request confirmation
-of Plus personal automated/non-display research and backtesting, permitted local
-caching and backup retention/deletion, external-model inference versus training,
-ALVIS programmatic access and five-hour limits, point-in-time history/delistings/
-adjustment revisions, and any separate grants for public screenshots, native
-delivery or redistribution. Do not describe an unverified feature as absent or
-an unresolved permission as an outright ban.
+Distinguish plan access and technical coverage from the written approvals.
+Verify ALVIS programmatic availability, rate limits, point-in-time history,
+delistings and adjustment revisions before relying on them.
 
 Sources: [current pricing](https://equibles.com/pricing),
 [ALVIS usage and limits](https://equibles.com/docs/alvis),

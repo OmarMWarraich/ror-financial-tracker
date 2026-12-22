@@ -108,42 +108,26 @@ abuse monitoring. Prompt caching has separate retention controls. API data is
 not used for training by default unless opted in. Account settings and the
 applicable service agreement must be checked before approved content is sent.
 
+**M0-03 update (2026-12-23):** the owner confirms all required written approvals
+from Equibles Support have been obtained. See [Equibles product scope](features.md#equibles-product-scope).
+Use the matrix to check the written conditions against operational controls.
+No private correspondence is recorded here.
+
 | Material/action                                   | Evidence and decision                                                                                                                                                                                                                                                                       | What unlocks live use                                                                                                                                                               |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Original synthetic fixtures, local fake inference | Safe implementation/test starting point; no external calls or proprietary corpus needed.                                                                                                                                                                                                    | M1-M9 offline work may proceed now.                                                                                                                                                 |
 | Earnings event/brief/transcript read              | Published REST/MCP research tools exist; earlier quote probes do not prove earnings access for this account or exact plan identity. Free/Plus first; no automatic Pro upgrade.                                                                                                              | Verify account plan, actual endpoint/tool availability and smallest bounded contract probe after review.                                                                            |
-| Transcript/brief text storage and full-text index | Exact permitted duration, scope and source-specific exceptions are unresolved.                                                                                                                                                                                                              | Written terms/support clarification covering this private app, text, indexes, caches and deletion.                                                                                  |
-| Embeddings of source text and queries             | Embeddings are derived source artifacts; vector storage and sending text to an embedding service are distinct permissions. Neither is implied by quote-only entitlements.                                                                                                                   | Approval for derivatives, OpenAI processing, storage/expiry and versioned re-embedding.                                                                                             |
-| Inference egress                                  | Source excerpts, ticker/period and minimized research questions only are proposed; **real-source egress remains disabled pending recorded permission scope**. No API keys, passwords, broker credentials, account IDs, holdings, trade history or unrelated user records in prompts/traces. | Source processing permission plus owner-approved OpenAI account, spend, retention/region and request settings. Synthetic paid tests also need explicit account/spend authorization. |
-| Derived answers/private display                   | Public terms describe supported AI clients but do not settle this app's exact Free/Plus derived-output retention/use case. Attribute Equibles beside citations; no promised returns.                                                                                                        | Clarify private-owner use versus showing data/answers to reviewers or other users; record dataset exceptions and retention.                                                         |
-| Public/multi-user redistribution                  | The [C03 review](features.md#c01-c03-verification-review-2026-11-07) distinguishes attributed in-product display under active Pro from private use, restricted data and downstream access.                                                                                                  | Verify the account, datasets, delay, attribution and delivery method. Obtain written consent where required; otherwise keep this surface off.                                       |
-| Backups, logs and revocation                      | No agreed real-source backup window or restore erasure procedure; local deletion cannot remove provider logs/backups.                                                                                                                                                                       | Approved deadlines for raw text, vectors, derived answers/caches/logs/backups and post-restore deletion replay; M8 verification.                                                    |
-
-Approval details still to record (no support request sent by this app):
-for a single-owner educational
-Free/Plus Rails app, may event metadata, transcripts and approved briefs be
-retrieved via MCP/REST, cached and full-text indexed; embedded by OpenAI and
-stored in PostgreSQL; sent as bounded excerpts to OpenAI under the documented
-default logging policy; and summarized with Equibles attribution? Specify allowed
-retention for each raw/derived/backup artifact, expiry/revocation obligations,
-dataset exceptions and whether private reviewer access changes the license.
-If Free/Plus cannot cover a particular action, request its exact restriction
-and available alternative, rather than assuming a wholesale plan upgrade.
-
-Permission update received 2026-11-07: the user reports that Equibles permission
-has been granted. This records the user's confirmation, not independent review
-of a provider approval. The approved actions, applicable plan/datasets, retention
-and backup conditions, approval reference and actual approval date have not been
-provided. The matrix above identifies those unrecorded details; it does not
-assert that Equibles denied permission or that every action was approved.
+| Transcript/brief text storage and full-text index | Text, indexes and caches may have different retention periods. | Configure dataset scope and expiry; test deletion against the written conditions. |
+| Embeddings of source text and queries | Vector storage and sending text to an embedding service are distinct operations. Neither is configured by quote-only entitlements. | Verify OpenAI account controls, expiry and versioned re-embedding. |
+| Inference egress | Source excerpts, ticker/period and minimized research questions only are proposed; **real-source egress remains disabled**. No API keys, passwords, broker credentials, account IDs, holdings, trade history or unrelated user records in prompts/traces. | Verify owner-approved OpenAI account, spend, retention/region and request settings. Synthetic paid tests also need explicit account/spend authorization. |
+| Derived answers/private display | Attribute Equibles beside citations; no promised returns. | Enforce audience, dataset and retention conditions for private and shared answers. |
+| Public/multi-user redistribution | The [C03 review](features.md#c01-c03-verification-review-2026-11-07) distinguishes in-product display from downstream access. | Verify the account, datasets, delay, attribution and delivery method against the written conditions. |
+| Backups, logs and revocation | Local deletion cannot remove provider logs or backups. | Configure deadlines for raw text, vectors, answers, caches, logs and backups; verify post-restore deletion replay under M8. |
 
 M0-01/04/05/06 are specified. **M0-02 remains partial** (selection/public facts
-complete, account controls and approved egress unverified); **M0-03 is partial**
-(permission reported, exact scope and conditions still to record). No paid
-inference or embedding call was made, and existing entitlements remain
-default-disabled. This report alone does not authorize public redistribution,
-set retention periods, enable model egress or establish OpenAI account/spend
-approval. Offline original-fixture work can continue.
+complete, OpenAI account controls, budget and egress unverified). Obtaining
+Equibles approvals does not activate ingestion, embeddings or paid inference.
+Existing entitlements remain default-disabled.
 
 Sources: [inference model](https://developers.openai.com/api/docs/models/gpt-5.4-mini),
 [deprecated alternative](https://developers.openai.com/api/docs/models/gpt-5-mini),
@@ -313,8 +297,8 @@ than retention), and `daily_source_requests` (1..30). Every flag in
 true: verified subscription, automated reads, text/vector storage, private
 display, OpenAI processing/account access, OpenAI retention and backup retention.
 `historical_storage` is opt-in, not implied. Never insert credentials into this
-file. Current reported permission still lacks the M0 scope/reference/retention
-details; **no real-source ingestion or paid request was enabled or executed**.
+file. Populate runtime settings from the written conditions, not example values.
+**No real-source ingestion or paid request was enabled or executed**.
 Production disposal/backup controls remain an M8 operational gate, not something
 these approval flags implement.
 

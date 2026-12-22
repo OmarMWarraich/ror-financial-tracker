@@ -479,20 +479,22 @@
   },
   {
     "id": "m0-model-permission-readiness",
-    "title": "M0 model selection and unresolved source/egress prerequisites",
+    "title": "M0 model selection, Equibles written approvals and independent egress prerequisites",
     "aliases": [
       "M0-02",
       "M0-03",
+      "Equibles written approvals",
       "approved egress",
       "inference model selection",
       "embedding dimensions",
       "research permission matrix"
     ],
-    "summary": "Selected design candidates, not enabled integrations: OpenAI Responses gpt-5.4-mini-2026-03-17 (400000 context/272000 max input/128000 max output; $0.75 input/$0.075 cached/$4.50 output per 1M tokens) and text-embedding-3-small (1536 dimensions/cosine; 8192 max input; $0.02/1M input). GPT-5-mini was rejected as deprecated. Application ceilings are far smaller; full run inference estimate $0.027432 before tax/hosting/Equibles, daily 20000 embedding tokens $0.0004. M0-02 remains partial: account access/tier, account controls, spend and approved egress are unverified. Proposed foreground store:false, no provider files/conversations/hosted tools/background mode, review prompt caching separately; default abuse logs up to 30 days with legal/safety exceptions still apply to inference/embeddings, optional ZDR requires approval, no default training absent opt-in. M0-03 is partial: user-reported Equibles permission granted, received 2026-11-07; this is not independently verified provider approval or its actual approval date. Exact actions, Free/Plus plan/dataset scope, storage/indexing, embeddings, OpenAI processing, derived-answer/display rights, retention/backup conditions and approval reference are unrecorded. Do not infer unrestricted permission or a denial. README records the report, rights matrix and details still to obtain; no support request sent by this app. Offline original synthetic fixtures/stubbed tests can proceed; no paid calls made or authorized, real-source egress remains disabled, no automatic Pro upgrade and entitlements unchanged/default-disabled. Equibles research ceiling proposed <=30 calls/owner/day or smaller verified shared-account capacity. Retain model/dimension/chunker/source-revision provenance and separately budget re-embedding; no dated embedding snapshot is listed. No Anthropic failover without separate review.",
+    "summary": "M0-03: on 2026-12-23 the project owner confirmed all required written approvals from Equibles Support have been obtained. This supersedes earlier pending-consent notes; it is the confirmation date, not a grant date or independent review of private correspondence. Apply the written conditions to dataset scope, indexing, embeddings, inference, display, retention and backups without inventing terms. Selected design candidates, not enabled integrations: OpenAI Responses gpt-5.4-mini-2026-03-17 (400000 context/272000 max input/128000 max output; $0.75 input/$0.075 cached/$4.50 output per 1M tokens) and text-embedding-3-small (1536 dimensions/cosine; 8192 max input; $0.02/1M input). GPT-5-mini was rejected as deprecated. Application ceilings are far smaller; full run inference estimate $0.027432 before tax/hosting/Equibles, daily 20000 embedding tokens $0.0004. M0-02 remains partial: account access/tier, account controls, spend and approved egress are unverified. Proposed foreground store:false, no provider files/conversations/hosted tools/background mode, review prompt caching separately; default abuse logs up to 30 days with legal/safety exceptions still apply to inference/embeddings, optional ZDR requires approval, no default training absent opt-in. Offline original synthetic fixtures/stubbed tests can proceed; no paid calls made or authorized, real-source egress remains disabled, no automatic Pro upgrade and entitlements unchanged/default-disabled. Equibles research ceiling proposed <=30 calls/owner/day or smaller verified shared-account capacity. Retain model/dimension/chunker/source-revision provenance and separately budget re-embedding; no dated embedding snapshot is listed. No Anthropic failover without separate review.",
     "status": "user_decision",
-    "updated_on": "2026-12-22",
+    "updated_on": "2026-12-23",
     "sources": [
       "docs/research.md#provider-selection-and-unresolved-gates-m0-02-m0-03",
+      "docs/features.md#equibles-product-scope",
       "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
       "https://developers.openai.com/api/docs/models/text-embedding-3-small",
       "https://developers.openai.com/api/docs/guides/embeddings",
@@ -511,11 +513,12 @@
       "non-vector baseline",
       "acceptance targets"
     ],
-    "summary": "M0 scope/acceptance/dependency decisions are specified, not runtime-implemented: latest_earnings_v1 covers one company/latest call and at most three follow-ups; reviewed tool candidates are GetEarningsCallEvent/GetEarningsBrief/GetEarningsCallTranscript. Exact-period/full-text baseline precedes vectors; hybrid needs >=5 percentage-point recall@5 gain without correctness/budget/latency regression. Targets include 24 synthetic documents/120+ passages and 40 questions, recall@5 >=90%, claim support >=95%, zero ownership/temporal leaks or invented numbers. Ceilings: 12000 cumulative input and 4096 output tokens/run, 4 model requests, 6 data-tool calls, 90 seconds, 1 active run/owner and 2 globally. Spend reservations <=$0.05/run, $0.20/conversation, $0.50/owner/day, $1/application/day include embeddings; no paid calls are authorized. Latest-call metadata rechecked after 15 minutes; expired/revoked sources excluded on reads before asynchronous deletion. Synthetic retention <=30 days/backups <=7; real retention requires permission. The research guide records the dependency graph: M1->M2->indexed M3, M4+M5 before paid runs, M5->M6, M3-M6->M7, M8 before licensed retention and M9 alongside every slice. Model candidates are selected separately; account verification and real-data permissions remain pending prerequisites.",
+    "summary": "M0 scope/acceptance/dependency decisions are specified, not runtime-implemented: latest_earnings_v1 covers one company/latest call and at most three follow-ups; reviewed tool candidates are GetEarningsCallEvent/GetEarningsBrief/GetEarningsCallTranscript. Exact-period/full-text baseline precedes vectors; hybrid needs >=5 percentage-point recall@5 gain without correctness/budget/latency regression. Targets include 24 synthetic documents/120+ passages and 40 questions, recall@5 >=90%, claim support >=95%, zero ownership/temporal leaks or invented numbers. Ceilings: 12000 cumulative input and 4096 output tokens/run, 4 model requests, 6 data-tool calls, 90 seconds, 1 active run/owner and 2 globally. Spend reservations <=$0.05/run, $0.20/conversation, $0.50/owner/day, $1/application/day include embeddings; no paid calls are authorized. Latest-call metadata rechecked after 15 minutes; expired/revoked sources excluded on reads before asynchronous deletion. Synthetic retention <=30 days/backups <=7; real retention follows the written conditions. The research guide records the dependency graph: M1->M2->indexed M3, M4+M5 before paid runs, M5->M6, M3-M6->M7, M8 before licensed retention and M9 alongside every slice. Model candidates are selected separately; account verification and operational controls remain prerequisites after Equibles approval.",
     "status": "user_decision",
-    "updated_on": "2026-12-22",
+    "updated_on": "2026-12-23",
     "sources": [
       "docs/research.md#m0-research-pilot-specification",
+      "docs/research.md#provider-selection-and-unresolved-gates-m0-02-m0-03",
       "todo.md#m0-scope-prerequisites-and-dependency-order"
     ]
   },
@@ -781,17 +784,19 @@
   },
   {
     "id": "showcase-and-hobby",
-    "title": "Equibles engineering showcase with personal hobby trading",
+    "title": "Equibles product review beyond the local engineering showcase",
     "aliases": [
       "portfolio",
       "architecture",
       "current direction",
+      "Equibles product scope",
       "robo advisory"
     ],
-    "summary": "The current direction is a professional portfolio analytics showcase using Rails ERB/Hotwire and Equibles, with personal hobby algorithmic trading allowed and proposed elevated per-user paper mode. The next evaluation stage prioritizes educational, source-linked research using Free/Plus resources; do not assume Pro is required or promise a target return/time to profit. Assess usefulness and state data, application and permission limitations accurately for provider escalation. Existing synthetic fills are not a live-data paper broker or validated backtester. The former commercial hub/community/marketplace roadmap is historical, not the current backlog. Public demo fixtures, private account data, paper state, and live state must remain distinct.",
+    "summary": "The owner confirmed receipt of all required written approvals from Equibles Support on 2026-12-23. Broaden the production review beyond the local Rails ERB/Hotwire showcase to hosted multi-user market data, portfolio analytics, source-linked research, historical analysis, sharing and mobile delivery. These are evaluation targets, not implemented features or a commercial launch decision. Keep Free/Plus resources in consideration; do not assume Pro is required or promise returns. Personal hobby algorithmic trading and proposed elevated per-user paper mode remain separate from data approval. Existing synthetic fills are not a live-data paper broker or validated backtester. The former commercial hub/community/marketplace roadmap is historical, not the current backlog. Public demo fixtures, private account data, paper state, and live state must remain distinct.",
     "status": "user_decision",
-    "updated_on": "2026-12-22",
+    "updated_on": "2026-12-23",
     "sources": [
+      "docs/features.md#equibles-product-scope",
       "plan.md#current-direction-demonstrate-engineering-not-launch-a-trading-business",
       "docs/features.md#freeplus-educational-research-scope",
       "https://equibles.com/pricing",
@@ -828,10 +833,11 @@
       "freshness",
       "per-user API key"
     ],
-    "summary": "Authenticated /equibles_evidence stores encrypted owner API keys and owner-scoped JSONB quote snapshots; snapshots are not Rails-encrypted attributes. Refreshes one exact quote explicitly, with CSRF, password step-up for credential mutation, HTTPS and no-store responses. Default config has no approved subscriptions/rights. Verify subscription, paid quotes, automated read, private display and caching; separate history/AI/distribution rights remain unknown. Database locking bounds UTC-daily attempts and deduplicates refreshes for 60 seconds; zero retries. Snapshots separate source/receipt time, quality/delay and entitlement metadata. Failures retain old timestamps without synthetic fallback. Retention purges on access/refresh and through ExpireEquiblesEvidenceJob on the maintenance queue, manually or from a separate five-minute scheduler. This argument-free idempotent job rechecks current approval and original deadlines under each row lock, without credentials or provider requests. Scheduling is best effort, not a wall-clock deletion guarantee. Scheduler health requires a recent successful enqueue; failures terminate explicitly for container restart. Expiry/revoked rights cannot be bypassed by old snapshots or retroactive extensions. Real worker processing after downtime and PostgreSQL/Redis recreation was verified with synthetic records, then cleaned up. Legacy stock/social/search price cells show Unavailable even for existing stored prices; only owner evidence may display permitted quotes. Authorized bounded live contract checks were performed on 2026-11-07 without persisting provider payloads. They did not approve any owner, establish a named billing subscription or enable a global environment-key feed; required written usage permissions remain unresolved.",
+    "summary": "Authenticated /equibles_evidence stores encrypted owner API keys and owner-scoped JSONB quote snapshots; snapshots are not Rails-encrypted attributes. Refreshes one exact quote explicitly, with CSRF, password step-up for credential mutation, HTTPS and no-store responses. Equibles Support approvals do not populate the empty default owner configuration. Verify subscription, paid quotes, automated read, private display and caching; these flags do not configure history, AI or distribution. Database locking bounds UTC-daily attempts and deduplicates refreshes for 60 seconds; zero retries. Snapshots separate source/receipt time, quality/delay and entitlement metadata. Failures retain old timestamps without synthetic fallback. Retention purges on access/refresh and through ExpireEquiblesEvidenceJob on the maintenance queue, manually or from a separate five-minute scheduler. This argument-free idempotent job rechecks current approval and original deadlines under each row lock, without credentials or provider requests. Scheduling is best effort, not a wall-clock deletion guarantee. Scheduler health requires a recent successful enqueue; failures terminate explicitly for container restart. Expiry/revoked rights cannot be bypassed by old snapshots or retroactive extensions. Real worker processing after downtime and PostgreSQL/Redis recreation was verified with synthetic records, then cleaned up. Legacy stock/social/search price cells show Unavailable even for existing stored prices; only owner evidence may display permitted quotes. Authorized bounded live contract checks were performed on 2026-11-07 without persisting provider payloads. They did not approve any owner, establish a named billing subscription or enable a global environment-key feed.",
     "status": "implemented",
-    "updated_on": "2026-12-22",
+    "updated_on": "2026-12-23",
     "sources": [
+      "docs/features.md#equibles-product-scope",
       "config/equibles_entitlements.yml",
       "app/models/equibles_connection.rb",
       "app/services/equibles_entitlement.rb",
@@ -898,7 +904,7 @@
   },
   {
     "id": "equibles-restricted-data-rights",
-    "title": "Equibles C03 restricted data and unresolved usage permissions",
+    "title": "Equibles C03 published terms and project-specific written approvals",
     "aliases": [
       "C03",
       "Pro distribution rights",
@@ -908,10 +914,11 @@
       "redistribution",
       "provider consent"
     ],
-    "summary": "Equibles terms sections 5-6 (updated 2026-12-20) and licensing guide distinguish personal use from distribution. Within plan access, automated REST/MCP reads, owner-only storage and AI analysis for the subscriber alone are private use. Showing data or answers to other people is distribution, even behind sign-in. Free/Plus do not generally include end-user display; request prior written consent for delayed stock prices and derived figures via support. Active Pro covers in-product display of eligible data, including stock prices and quotes at least 15 minutes old, historical daily prices and figures calculated from them, on websites, apps and AI agents, including paid products. Give clear nearby Equibles credit with a plain followable link to equibles.com where possible; AI answers carrying data must name Equibles. The terms explicitly exclude prices and quotes less than 15 minutes old, options and FINRA data from this grant; end-user display requires prior written consent or a written Enterprise agreement. No downstream API, feed, database, bulk access or standalone resale under Pro. Businesses with trailing 12-month revenue plus funding of USD 250,000 or more need Enterprise. Eligible local copies may be retained for internal use after Pro ends; stop programmatic retrieval and new distribution. Existing attributed static content without bulk or programmatic access may remain. C03 remains blocked pending account and approval scope verification, including browser JSON refresh, hosted multi-user processing, backups and external AI retention. Owner approvals remain empty. No permission or feature was enabled by this review.",
+    "summary": "Equibles terms sections 5-6 (updated 2026-12-20) and licensing guide distinguish personal use from distribution. Within plan access, automated REST/MCP reads, owner-only storage and AI analysis for the subscriber alone are private use. Showing data or answers to other people is distribution, even behind sign-in. Free/Plus do not generally include end-user display without written consent. Active Pro covers in-product display of eligible data, including stock prices and quotes at least 15 minutes old, historical daily prices and figures calculated from them, on websites, apps and AI agents, including paid products. Give clear nearby Equibles credit with a plain followable link to equibles.com where possible; AI answers carrying data must name Equibles. The terms explicitly exclude prices and quotes less than 15 minutes old, options and FINRA data from this grant; end-user display requires prior written consent or a written Enterprise agreement. No downstream API, feed, database, bulk access or standalone resale under Pro. Businesses with trailing 12-month revenue plus funding of USD 250,000 or more need Enterprise. Eligible local copies may be retained for internal use after Pro ends; stop programmatic retrieval and new distribution. Existing attributed static content without bulk or programmatic access may remain. These are published defaults, not the project's written terms. See the separate owner confirmation of Equibles Support approvals in M0-03. Apply the written conditions to browser JSON, hosted processing, backups and AI retention. Owner approvals remain empty in the default runtime configuration.",
     "status": "verified_fact",
-    "updated_on": "2026-12-22",
+    "updated_on": "2026-12-23",
     "sources": [
+      "docs/features.md#equibles-product-scope",
       "https://equibles.com/legal/terms",
       "https://equibles.com/docs/licensing",
       "https://equibles.com/tickets",
