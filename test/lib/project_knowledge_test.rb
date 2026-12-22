@@ -59,7 +59,7 @@ class ProjectKnowledgeTest < Minitest::Test
     assert_includes result["summary"], "not runtime-implemented"
     assert_includes result["summary"], "no paid calls are authorized"
     assert_includes result["summary"], "baseline precedes vectors"
-    assert_includes result["sources"], "README.md#m0-research-pilot-specification"
+    assert_includes result["sources"], "docs/research.md#m0-research-pilot-specification"
   end
 
   def test_m9_evaluation_reports_failed_baselines_and_separate_rollout_gates
@@ -286,6 +286,8 @@ class ProjectKnowledgeTest < Minitest::Test
     assert_equal "local-compose-runtime", result["id"]
     assert_equal "implemented", result["status"]
     assert_includes result["sources"], "compose.yml"
+    assert_includes result["sources"], "config/sidekiq_research.yml"
+    assert_includes result["sources"], "app/services/evidence_maintenance_scheduler.rb"
     assert_includes result["summary"], "noeviction"
     assert_includes result["summary"], "not exactly-once"
   end
