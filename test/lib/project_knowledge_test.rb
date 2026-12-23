@@ -197,7 +197,8 @@ class ProjectKnowledgeTest < Minitest::Test
       assert_includes result["summary"], "blocks late snapshots"
       assert_includes result["summary"], "Snapshot polling cannot renew expired leases"
       assert_includes result["summary"], "Redis disconnect outage cannot prevent ordinary logout"
-      assert_includes result["summary"], "Android lacks Java/SDK"
+      assert_includes result["summary"], "Android debug build and URL tests passed"
+      assert_includes result["summary"], "native keyboard/navigation/background/network/logout acceptance remains open"
       assert_includes result["sources"], "app/channels/research_chat_channel.rb"
     end
   end

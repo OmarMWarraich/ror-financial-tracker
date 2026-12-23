@@ -119,7 +119,18 @@ Locally verified on 2026-11-05:
 - **Real-Rails follow-up:** a separate XCUITest passed against `http://127.0.0.1:3000` in another newly created simulator: anonymous protected `/` → sign-in → public `/research_demo` → protected `/` → sign-in. Signup/sign-in/sign-out were not attempted after a nonsecret input probe proved XCTest logs secure-field input. No user or ledger was created. See [the separate real-Rails evidence and authentication blocker](smoke/rails.md).
 - **Final disposable-DB auth attempt:** the separately approved `http://localhost:3101` server allowed explicitly nonsecret fixture credentials. Two bounded test runs failed before signup submission: first duplicate email accessibility matches, then missing keyboard focus after a selector refinement. Final result **TEST FAILED, 16.629s**; no account/ledger was created. Native authenticated cookie lifecycle remains unverified. See [the distinct failure evidence](smoke/disposable-rails.md).
 - **Default-suite regression check:** the failed disposable-auth flow was removed from executable test source, not skipped or counted as acceptance. Both schemes were rerun without `-only-testing`/`-skip-testing`: `FinancialTracker` **1 passed, 11.967s**; `FinancialTrackerRailsSmoke` **1 passed, 10.231s**. Only the earlier fixture and anonymous Rails tests execute.
-- Android `./gradlew --version` stops with **Unable to locate a Java Runtime**. No JDK, Android Studio, Android SDK, `adb`, or system Gradle was found in the relevant standard locations. Android compilation, its four JUnit tests, emulator networking and runtime behavior are therefore **not verified**. The official wrapper is present, but installing an entire SDK/image was intentionally not attempted.
+- At that time, Android compilation and runtime behavior were not verified because the JDK and Android SDK were unavailable.
+
+On 2026-12-23, Windows JDK 17 and Android SDK platform 35 were available.
+Using a separate Gradle user home, `:app:testDebugUnitTest :app:assembleDebug`
+passed, including all four URL-policy tests; the existing shared Gradle cache
+failed Kotlin DSL accessor resolution. The debug APK was installed on the
+existing Pixel 7 API 37 emulator, where the dashboard was observed. This is
+neither Galaxy A15 / Android 16 coverage nor complete Android acceptance.
+System UI and app touch input subsequently timed out while host and emulator
+memory were under severe pressure; the cause remains unconfirmed. Button and
+scroll acceptance did not pass. The bundled configuration runner passed 20
+route cases.
 
 These are local development shells, not release-ready applications. Physical-device testing, actual login/logout/session-expiry navigation, remote configuration refresh/offline behavior, accessibility, comprehensive content/redirect isolation, distribution signing, privacy review, icons, and store submission remain unverified. No security certification is implied by URL-policy unit tests or the single public-fixture smoke. Do not point these shells at private production data or create tunnels/private screenshots for testing. Real-device/LAN work requires a separately reviewed TLS origin/configuration; arbitrary remote hosts are deliberately unsupported here.
 
@@ -128,16 +139,16 @@ These are local development shells, not release-ready applications. Physical-dev
 | Task | Native evidence / remaining gate |
 | --- | --- |
 | J01 | iOS native shell implemented, simulator build, public-fixture native navigation/back and real-Rails public/protected navigation verified. |
-| J02 | Android native project and official dependencies implemented; build/runtime blocked by absent JDK/SDK. |
+| J02 | Android debug build and four URL-policy unit tests passed using an isolated Gradle cache; broader runtime acceptance remains open. |
 | J03 | Versioned endpoint wiring and 16 bundled route cases verified. The UI smoke requested the local synthetic configuration endpoint; it is not a Rails deployment acceptance test. |
 | J04 | Rails-cookie architecture and real-Rails anonymous protected redirect verified; signup/login/logout, expiry, authorization and step-up remain unverified. A final disposable-DB dummy-credential attempt failed in UI field focus before signup; no account was created. |
 | J05 | No embedded credentials or private screenshots; authenticated deep links, secure-storage needs and device revocation remain unimplemented/unverified. |
 | J06 | Constraint respected: no speculative bridges or parallel React Native frontend. No concrete native bridge capability was requested. |
-| J07 | Explicit loopback/emulator configuration implemented; iOS loopback verified by the isolated smoke. Android emulator connectivity remains unverified. |
+| J07 | Explicit loopback/emulator configuration implemented; iOS loopback verified by the isolated smoke. A Pixel API 37 emulator displayed the local Rails dashboard; broader Android connectivity remains unverified. |
 | J08 | Authenticated LAN/remote pairing is deliberately not introduced; a separately approved remote-access design remains a gate if needed. |
 | J09 | Constraint respected: no model, execution or scheduling code on the phones. |
 | J10 | Partial: iOS fixture push/back/external-link rejection and real-Rails public/protected-root navigation verified. Session recovery, authenticated protected links and demo/private separation across both platforms remain open. |
-| J11 | Partial: iOS simulator evidence exists separately from build evidence. Android simulator and all physical-device checks remain blocked/unperformed. |
+| J11 | Partial: iOS simulator evidence exists separately from build evidence. Android has a Pixel API 37 dashboard launch only; Galaxy A15/Android 16 and physical-device checks remain unperformed. |
 | J12 | Distribution/store/privacy review remains open; no store submission or distribution signing was attempted. |
 
 ## Official references
