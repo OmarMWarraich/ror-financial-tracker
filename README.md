@@ -28,6 +28,8 @@ notice when market data is disabled. No provider keys are needed for the demos.
 `--env-file` goes before `up`. The command builds the images, starts the whole
 stack in the background and waits for health checks. Run it again after code
 changes: Compose builds the source into the image.
+On Windows, the image build also normalizes `bin` script line endings for
+existing checkouts; Git keeps `bin` scripts in Unix format for fresh checkouts.
 
 ## Try the app
 

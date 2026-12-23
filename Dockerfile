@@ -43,7 +43,8 @@ RUN bundle install
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN bundle exec ruby bin/rails tailwindcss:build
+RUN sed -i 's/\r$//' bin/* && \
+    bundle exec ruby bin/rails tailwindcss:build
 
 RUN useradd rails --create-home --shell /bin/bash && \
     chown -R rails:rails db log storage tmp
@@ -72,7 +73,8 @@ RUN npm ci
 COPY . .
 
 # Precompile bootsnap code for faster boot times
-RUN bundle exec bootsnap precompile app/ lib/
+RUN sed -i 's/\r$//' bin/* && \
+    bundle exec bootsnap precompile app/ lib/
 
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 RUN SECRET_KEY_BASE_DUMMY=1 bundle exec ruby bin/rails assets:precompile && \

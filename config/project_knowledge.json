@@ -1045,6 +1045,26 @@
     ]
   },
   {
+    "id": "windows-compose-script-line-endings",
+    "title": "Windows checkout line endings in Docker images",
+    "aliases": [
+      "Docker",
+      "Compose",
+      "Windows",
+      "CRLF",
+      "entrypoint"
+    ],
+    "summary": "Git attributes require LF for bin scripts in fresh checkouts. Both Docker build stages normalize bin script line endings after copying the checkout, so existing Windows CRLF checkouts do not break the Bash entrypoint. Rebuild the image when applying this fix; preserve the existing Compose secrets and named volumes.",
+    "status": "implemented",
+    "updated_on": "2026-12-23",
+    "sources": [
+      ".gitattributes",
+      "Dockerfile",
+      "bin/docker-entrypoint",
+      "README.md#run-with-docker-compose"
+    ]
+  },
+  {
     "id": "hotwire-native-clients",
     "title": "Mobile means Hotwire Native iOS and Android applications",
     "aliases": [
