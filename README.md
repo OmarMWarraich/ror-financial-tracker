@@ -43,6 +43,24 @@ existing checkouts; Git keeps `bin` scripts in Unix format for fresh checkouts.
 The dashboard switch does not enable private provider connections or paid AI
 requests. Research chat is separate and off by default.
 
+## Data attribution
+
+**[Data by Equibles](https://equibles.com/)**. When enabled, these features use
+the [Equibles REST API](https://equibles.com/docs/api):
+
+- **Market dashboard:** US stock listings, company names and sectors, stock
+  quotes, daily price and volume history, and quarterly diluted earnings per
+  share (EPS).
+- **Equibles Evidence:** a private quote for a single stock, fetched only when
+  the account owner requests a refresh.
+- **Earnings research:** earnings call details, transcripts with speaker labels
+  and earnings briefs. Research chat can also retrieve these through the
+  [Equibles MCP server](https://equibles.com/mcp).
+
+The fictional demos do not use Equibles data. See the
+[Equibles licensing guide](https://equibles.com/docs/licensing) for display and
+attribution requirements.
+
 ## What runs
 
 [Compose](compose.yml) starts six long-running services. Only `web` publishes a

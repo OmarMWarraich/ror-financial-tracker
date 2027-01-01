@@ -273,6 +273,10 @@ A chart-led layout has a selected-stock panel,
 watchlist, dated OHLC metrics and reported earnings. No Google artwork,
 invented figures, OpenAI calls, trading or screener-price substitution is used.
 
+The overview charts, watchlist, selected stock, reported earnings and standalone
+listing results include a server-rendered [Data by Equibles](https://equibles.com/)
+link. The [README](../README.md#data-attribution) lists the data each feature uses.
+
 Quotes are checked every900,000ms (15 minutes) **while visible**, using a cached batch
 for all ten listings plus an independently selected stock when necessary
 (up to eleven symbols, within the [first 25-symbol billing band](https://equibles.com/docs/rate-limits#batch-requests)).
@@ -456,7 +460,7 @@ Sources: [price contracts](https://equibles.com/docs/api/endpoints/prices),
 [error/counting rules](https://equibles.com/docs/api/errors).
 
 **C03: [written approvals obtained](#equibles-product-scope); published terms below describe the general case.**
-Reviewed 2026-12-21 against the [December 20 terms, sections 5-6](https://equibles.com/legal/terms#pro-distribution-rights)
+Reviewed 2027-01-01 against the [December 31 terms, sections 5-6](https://equibles.com/legal/terms#pro-distribution-rights)
 and [licensing guide](https://equibles.com/docs/licensing). Automated reads,
 private storage and AI analysis for the subscriber alone are personal use within
 plan access. Showing results to other people, even behind sign-in, is distribution.
@@ -465,8 +469,10 @@ figures derived from them. Active Pro permits in-product display of eligible dat
 including prices and quotes at least 15 minutes old, historical daily prices and
 figures calculated from them. Provide nearby, visible, followable [Data by Equibles](https://equibles.com/)
 credit where links work and name Equibles in each AI answer carrying the data.
-Prices and quotes less than 15 minutes old, options and FINRA data require prior
-written consent or a written Enterprise agreement for end-user display.
+No plan, Enterprise included, permits showing end users stock prices and quotes
+less than 15 minutes old, and Equibles does not give written consent for it.
+Options and FINRA data require prior written consent or a written Enterprise
+agreement for end-user display.
 Pro does not authorize downstream APIs, feeds, databases or bulk access.
 These published terms do not verify this account or the scope of prior consent.
 

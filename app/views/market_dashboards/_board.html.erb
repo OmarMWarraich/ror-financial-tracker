@@ -2,7 +2,10 @@
   <% dashboard[:errors].each do |error| %><p role="alert" class="alert alert-warning"><%= error %></p><% end %>
   <section class="mb-6" aria-labelledby="market-five-heading">
     <h2 id="market-five-heading">Interactive price history</h2>
-    <p class="text-sm text-muted-foreground">Each chart has its own range and cursor. Hover, touch or use the arrow keys to inspect a daily close. Quotes and historical sessions have separate dates.</p>
+    <p class="text-sm text-muted-foreground">
+      Each chart has its own range and cursor. Hover, touch or use the arrow keys to inspect a daily close. Quotes and historical sessions have separate dates.
+      <%= equibles_attribution_link if dashboard[:stocks].any? %>
+    </p>
     <div data-dashboard-preferences <% if user_signed_in? %>data-owner-scope="<%= DashboardPreferences.scope(current_user) %>" data-preferences-url="<%= dashboard_preferences_path %>"<% end %>>
     <% if user_signed_in? %>
       <p data-dashboard-persistence role="status" class="mb-3 text-sm text-muted-foreground">UI preferences restore with JavaScript; market data uses the shared server cache.</p>
@@ -24,6 +27,7 @@
     <aside class="min-w-0" aria-label="Stock listings">
       <%= render_card title: "Stocks", subtitle: "Default watchlist / last provider fetch #{dashboard[:received_at].utc.iso8601}" do %>
         <div class="p-4 pt-0">
+          <% if dashboard[:stocks].any? %><p class="text-sm"><%= equibles_attribution_link %></p><% end %>
           <% dashboard[:stocks].each_with_index do |stock, index| %>
             <%= form_with url: refresh_market_dashboard_path, method: :post, data: { turbo: false, action: "submit->market-dashboard#select" }, class: "border-b py-3" do |form| %>
               <%= form.hidden_field :mode, value: "detail" %>

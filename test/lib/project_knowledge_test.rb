@@ -245,7 +245,7 @@ class ProjectKnowledgeTest < Minitest::Test
   def test_retrieves_equibles_rights_without_treating_api_access_as_permission
     result = @knowledge.search("C03").first
     assert_equal "equibles-restricted-data-rights", result["id"]
-    assert_includes result["summary"], "explicitly exclude"
+    assert_includes result["summary"], "may not be shown to end users on any plan, including Enterprise"
     assert_includes result["summary"], "published defaults, not the project's written terms"
     assert_includes result["summary"], "Owner approvals remain empty in the default runtime configuration"
     assert_includes result["sources"], "https://equibles.com/legal/terms"

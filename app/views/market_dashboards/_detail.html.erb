@@ -4,7 +4,7 @@
     <%= render_card do %>
       <div class="p-6 pb-0">
         <%= render "stock_picker", stock: stock %>
-        <p class="mt-2 text-sm text-muted-foreground"><%= stock[:ticker] %> / US listing / USD</p>
+        <p class="mt-2 text-sm text-muted-foreground"><%= stock[:ticker] %> / US listing / USD / <%= equibles_attribution_link %></p>
       </div>
       <div class="p-6 pt-0">
         <p class="text-4xl font-semibold" data-testid="market-price" data-market-price="<%= stock[:ticker] %>"><%= stock[:quote] ? number_to_currency(stock[:quote]["price"]) : "Unavailable" %></p>
@@ -56,7 +56,7 @@
           </div>
           <p class="text-sm text-muted-foreground"><%= earnings["coverage_note"] %></p>
         <% else %><p role="status">Quarterly earnings unavailable. Missing EPS is not zero.</p><% end %>
-        <p class="text-xs text-muted-foreground">Dates are date-only. Provider: <%= link_to "Equibles", "https://equibles.com/docs/api", target: "_blank", rel: "noopener noreferrer" %>. Not investment advice.</p>
+        <p class="text-xs text-muted-foreground">Dates are date-only. <%= equibles_attribution_link %>. Not investment advice.</p>
       </div>
     <% end %>
   </div>

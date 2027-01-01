@@ -35,6 +35,9 @@ class MarketDashboardIntegrationTest < ActionDispatch::IntegrationTest
         assert_select 'button[type="submit"][disabled]', count: 0
         assert_select '[data-testid="market-price"]', text: "$12.00"
         assert_select '[data-market-color] svg', count: 4
+        assert_select 'section[aria-labelledby="market-five-heading"] a[href="https://equibles.com/"]', text: "Data by Equibles"
+        assert_select 'aside[aria-label="Stock listings"] a[href="https://equibles.com/"]', text: "Data by Equibles"
+        assert_select '[data-market-selected] a[href="https://equibles.com/"]', text: "Data by Equibles", count: 2
         assert_select '[data-owner-scope]', count: 0
         assert_select '[data-preferences-url]', count: 0
         assert_select 'input[role="combobox"][aria-controls="dashboard-stock-options"]'
@@ -59,6 +62,7 @@ class MarketDashboardIntegrationTest < ActionDispatch::IntegrationTest
     get dashboard_path
     assert_response :success
     assert_includes response.body, "Provider data is disabled"
+    assert_select 'a[href="https://equibles.com/"]', count: 0
     post refresh_market_dashboard_path, params: { mode: "leaders" }
     assert_response :not_found
     get dashboard_preferences_path, as: :json
@@ -177,6 +181,7 @@ class MarketDashboardIntegrationTest < ActionDispatch::IntegrationTest
       assert_not_includes response.parsed_body["html"], "<script>"
       get dashboard_listings_path, params: { query: "Zulu", offset: 50 }
       assert_response :success
+      assert_select 'a[href="https://equibles.com/"]', text: "Data by Equibles"
       assert_select 'a[href="/dashboard?selected=ZULU"]'
       assert_select 'a[href*="offset=100"]', text: "Next page"
     end

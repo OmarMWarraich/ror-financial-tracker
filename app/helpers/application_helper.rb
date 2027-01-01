@@ -1,4 +1,8 @@
 module ApplicationHelper
+  def equibles_attribution_link
+    link_to "Data by Equibles", "https://equibles.com/", class: "underline", target: "_blank", rel: "noopener noreferrer"
+  end
+
   def market_chart_points(history, sessions)
     rows = history.fetch("points").last(sessions)
     return nil if rows.length < 2
